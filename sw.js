@@ -1,7 +1,7 @@
 // FC Sunday V2 — Service Worker
 // Đủ điều kiện PWA install, cache shell assets để load nhanh
 
-const CACHE_NAME = 'fc-sunday-v2-v88';
+const CACHE_NAME = 'fc-sunday-v2-v100';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ const SHELL_ASSETS = [
   './icon-192.png',
   './icon-256.png',
   './icon-512.png',
-  './TossFace-95830d03.woff2',
+  './TossFace-313caf2b.woff2',
   './DINOT-Bold-so-134116cb.woff2',
   './DINOT-Black-so-a7ccefc6.woff2',
   './components/header.html',

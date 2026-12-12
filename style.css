@@ -24,13 +24,13 @@
 /* ── TossFace Emoji Font ── */
 @font-face {
   font-family: 'TossFace';
-  src: url('TossFace-95830d03.woff2') format('woff2');
+  src: url('TossFace-313caf2b.woff2') format('woff2');
   font-weight: normal; font-style: normal; font-display: swap;
 }
 /* Override emoji ranges trong Inter stack → dùng TossFace */
 @font-face {
   font-family: 'Inter';
-  src: url('TossFace-95830d03.woff2') format('woff2');
+  src: url('TossFace-313caf2b.woff2') format('woff2');
   font-display: swap;
   unicode-range:
     U+2600-26FF, U+2700-27BF,
