@@ -329,7 +329,7 @@ window._fundPanels['thu-phat'] = function(signal) {
         // Dòng tỷ số như trong form: (W) [5] : [1] (L); hoà (D) … (D); chưa nhập tỷ số → "–"
         const tag=t=>{const lb=t==='W'?'Đội thắng':t==='L'?'Đội thua':'Hoà';return `<div class="score-team"><span class="score-tag score-tag--${t==='L'?'l':'w'}" role="img" aria-label="${lb}" title="${lb}">${RES_IC[t]}</span><span class="score-cap" aria-hidden="true">${t==='W'?'Thắng':t==='L'?'Thua':'Hoà'}</span></div>`;};
         const scoreRow=`<div class="score-row match-score${isDraw?' is-draw':''}" aria-label="Tỷ số${sc?` ${sc.w} – ${sc.l}`:': chưa nhập'}${isDraw?', hoà':''}">
-            ${tag(isDraw?'D':'W')}<div class="score-mid"><span class="score-box">${sc?sc.w:'–'}</span><span class="score-colon">:</span><span class="score-box">${sc?sc.l:'–'}</span></div>${tag(isDraw?'D':'L')}
+            ${tag(isDraw?'D':'W')}<div class="score-mid"><span class="score-box">${sc?sc.w:''}</span><span class="score-colon">:</span><span class="score-box">${sc?sc.l:''}</span></div>${tag(isDraw?'D':'L')}
           </div>`;
         const open=_openMatchIds.has(match.id);
         const paidCount=(match.losers||[]).filter(l=>l.paid).length;

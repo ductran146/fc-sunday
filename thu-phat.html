@@ -91,7 +91,25 @@
     .score-ic { width: 24px; height: 24px; display: block; }
     .score-ic-emoji { font-size: 22px; line-height: 1; }
     .score-input { width: 44px; height: 56px; padding: 0; border-radius: var(--radius-lg); text-align: center; font-family: 'DINOT Num', var(--font-sans); font-size: 20px; font-weight: 700; }
-    #match-modal .score-input { font-size: 20px !important; }   /* thắng quy tắc chống phóng to iOS (≥16px vẫn an toàn) */
+    #match-modal .score-input { font-size: 32px !important; }   /* thắng quy tắc chống phóng to iOS (≥16px vẫn an toàn) */
+    /* Ô tỷ số kiểu bảng lật số (flip clock): nửa trên sáng hơn, đường chia giữa, 2 chốt bản lề */
+    .score-box, .score-input {
+      --flip-top: #3a3a40; --flip-mid: #17171b; --flip-bot: #34343a; --flip-low: #0b0b0e;   /* mỗi nửa: trên nhạt → dưới đậm */
+      color: #fff !important; font-size: 32px; letter-spacing: -.02em; line-height: 1; border: 1px solid #000 !important; border-radius: 10px;
+      background:
+        linear-gradient(#000, #000) left center / 3px 10px no-repeat,
+        linear-gradient(#000, #000) right center / 3px 10px no-repeat,
+        linear-gradient(180deg, var(--flip-top) 0%, var(--flip-mid) calc(50% - 1px), #000 calc(50% - 1px), #000 calc(50% + 1px), var(--flip-bot) calc(50% + 1px), var(--flip-low) 100%) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 2px 6px rgba(0,0,0,.45);
+    }
+    .score-input::placeholder { color: rgba(255,255,255,.45); }
+    /* Đường đen mờ cắt ngang giữa số (nằm trên chữ) */
+    .score-box, .flip { position: relative; }
+    .flip { display: inline-flex; }
+    .score-box::after, .flip::after { content: ''; position: absolute; left: 1px; right: 1px; top: 50%; height: 2px; transform: translateY(-50%);
+      background: rgba(0,0,0,.35); pointer-events: none; }
+    .score-input:focus { border-color: var(--color-primary) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 0 0 2px rgba(255,192,46,.35); }
+    .score-input:disabled { opacity: .75; }
     .score-input:disabled { opacity: .6; }
     .score-colon { font-size: 22px; font-weight: 800; color: var(--text-muted); }
     .score-err { font-size: 12px; color: var(--color-accent-light); margin-top: 6px; }
@@ -100,7 +118,7 @@
     .match-score { margin: 2px 0 0; }
     .score-box { width: 44px; min-width: 44px; height: 56px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
       border-radius: var(--radius-lg); border: 1px solid var(--bg-stroke); background: var(--bg-elevated);
-      font-family: 'DINOT Num', var(--font-sans); font-size: 20px; font-weight: 700; color: var(--text-primary); }
+      font-family: 'DINOT Num', var(--font-sans); font-size: 32px; line-height: 1; font-weight: 700; color: var(--text-primary); }
     .match-toggle { display: flex; align-items: center; justify-content: center; width: 100%; height: 24px; margin-top: 4px; padding: 0;
       border: 0; background: none; color: var(--text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .match-toggle:hover, .match-toggle:active { color: var(--text-secondary); background: none; }   /* không tạo nền quanh nút */
@@ -422,9 +440,9 @@
         <div class="score-row" role="group" aria-label="Tỷ số (không bắt buộc)">
           <div class="score-team"><span class="score-tag score-tag--w" id="score-lbl-w" role="img" aria-label="Đội thắng" title="Đội thắng"><svg class="score-ic" aria-hidden="true"><use href="#ic-cup"/></svg></span><span class="score-cap" id="score-cap-w" aria-hidden="true">Thắng</span></div>
           <div class="score-mid">
-            <input type="text" inputmode="numeric" maxlength="2" class="input score-input" data-clear-inited="1" id="match-score-w" placeholder="–" autocomplete="off" aria-label="Số bàn đội thắng">
+            <span class="flip"><input type="text" inputmode="numeric" maxlength="2" class="input score-input" data-clear-inited="1" id="match-score-w" placeholder="" autocomplete="off" aria-label="Số bàn đội thắng"></span>
             <span class="score-colon">:</span>
-            <input type="text" inputmode="numeric" maxlength="2" class="input score-input" data-clear-inited="1" id="match-score-l" placeholder="–" autocomplete="off" aria-label="Số bàn đội thua">
+            <span class="flip"><input type="text" inputmode="numeric" maxlength="2" class="input score-input" data-clear-inited="1" id="match-score-l" placeholder="" autocomplete="off" aria-label="Số bàn đội thua"></span>
           </div>
           <div class="score-team"><span class="score-tag score-tag--l" id="score-lbl-l" role="img" aria-label="Đội thua" title="Đội thua"><svg class="score-ic" aria-hidden="true"><use href="#ic-dumbbell"/></svg></span><span class="score-cap" id="score-cap-l" aria-hidden="true">Thua</span></div>
         </div>
