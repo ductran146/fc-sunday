@@ -21,45 +21,97 @@ window._fundPanels['thu-phat'] = function(signal) {
     const list = Array.isArray(raw) ? raw : Object.values(raw || {});
     return list.map(w => Number(typeof w === 'object' ? w.memberId : w)).filter(Number.isFinite);
   }
-  // ── Chia đội ─────────────────────────────────────────────
-  // _team: memberId → 'w' (thắng) | 'l' (thua, chưa đóng) | 'lp' (thua, đã đóng)
+  // ── Chọn người (phương án A) + kết quả + tỷ số ─────────────
+  // _team: memberId → 'w' (thắng) | 'l' (thua, chưa đóng) | 'lp' (thua, đã đóng); không có = nghỉ
   let _team = new Map();
-  let _activeTeam = 'w';
-  window.setActiveTeam = function(t) {
-    _activeTeam = t;
-    document.querySelectorAll('.team-board .team').forEach(el => {
-      const on = el.dataset.team === t;
-      el.classList.toggle('is-active', on);
-      el.setAttribute('aria-pressed', String(on));
+  let _result = 'win';           // 'win' (có thắng – thua) | 'draw' (hoà)
+  let _drawPlayers = new Set();  // trận hoà: những người có đá
+  let _pickQuery = '';
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Trận hoà: có ghi kết quả 'draw', hoặc trận cũ không có ai thắng/thua
+  function isDrawMatch(m) { return m?.result === 'draw' || (m?.result !== 'win' && !(m?.losers || []).length && !getWinnerIds(m).length); }
+  const playersOf = m => (Array.isArray(m?.players) ? m.players : Object.values(m?.players || {})).map(Number).filter(Number.isFinite);
+  function scoreOf(m) { const s = m?.score; return s && Number.isFinite(+s.w) && Number.isFinite(+s.l) ? { w: +s.w, l: +s.l } : null; }
+
+  window.setMatchResult = function(r) {
+    _result = r === 'draw' ? 'draw' : 'win';
+    document.querySelectorAll('#match-modal .result-seg button').forEach(b => {
+      const on = b.dataset.result === _result; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on));
     });
-    const nm = document.getElementById('team-active-name');
-    if (nm) nm.textContent = t === 'w' ? 'đội thắng' : 'đội thua';
+    const draw = _result === 'draw';
+    if (draw && !_drawPlayers.size) _team.forEach((v, id) => _drawPlayers.add(id));   // người đã chọn thắng/thua → có đá
+    document.getElementById('draw-note').hidden = !draw;
+    renderPickList();
+    document.querySelector('#match-modal .score-row')?.classList.toggle('is-draw', draw);
+    const lw = document.getElementById('score-lbl-w'), ll = document.getElementById('score-lbl-l');
+    lw.textContent = draw ? 'D' : 'W'; ll.textContent = draw ? 'D' : 'L';
+    lw.title = draw ? 'Hoà' : 'Đội thắng'; ll.title = draw ? 'Hoà' : 'Đội thua';
+    const sl = document.getElementById('match-score-l');
+    sl.disabled = draw;   // hoà: ô thứ hai tự bằng ô thứ nhất
+    if (draw) sl.value = document.getElementById('match-score-w').value;
+    showScoreErr('');
   };
-  window.teamAdd = function(id, ev) { ev?.stopPropagation(); _team.set(id, _activeTeam === 'w' ? 'w' : 'l'); renderTeamBoard(); };
-  window.teamRemove = function(id, ev) { ev?.stopPropagation(); _team.delete(id); renderTeamBoard(); };
-  window.teamTogglePaid = function(id, ev) { ev?.stopPropagation(); const v = _team.get(id); if (v === 'l' || v === 'lp') _team.set(id, v === 'l' ? 'lp' : 'l'); renderTeamBoard(); };
-  function renderTeamBoard() {
+  function showScoreErr(msg) { const el = document.getElementById('match-score-err'); if (el) { el.textContent = msg; el.hidden = !msg; } }
+  // chỉ cho nhập chữ số; hoà thì ô B luôn bằng ô A
+  ['match-score-w', 'match-score-l'].forEach(id => document.getElementById(id)?.addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2);
+    if (_result === 'draw' && id === 'match-score-w') document.getElementById('match-score-l').value = e.target.value;
+    showScoreErr('');
+  }, { signal }));
+
+  window.setPick = function(id, v) {
+    if (_result === 'draw') { v === 'p' ? _drawPlayers.add(id) : _drawPlayers.delete(id); renderPickList(); return; }
+    if (v === '') _team.delete(id);
+    else if (v === 'l') _team.set(id, _team.get(id) === 'lp' ? 'lp' : 'l');
+    else _team.set(id, v);
+    renderPickList();
+  };
+  window.togglePickPaid = function(id) {
+    const v = _team.get(id); if (v === 'l' || v === 'lp') _team.set(id, v === 'l' ? 'lp' : 'l'); renderPickList();
+  };
+  window.filterPick = function(q) { _pickQuery = String(q || '').trim().toLowerCase(); renderPickList(); };
+  function renderPickList() {
     const members = (_S?.members || []).filter(m => m.status !== 'left');
-    // Người đá nhiều xếp đầu danh sách "Chưa xếp đội"
+    // Người đá nhiều xếp đầu danh sách
     const plays = {};
     (_S?.matches || []).forEach(m => {
       (m.losers || []).forEach(l => { plays[l.memberId] = (plays[l.memberId] || 0) + 1; });
       getWinnerIds(m).forEach(id => { plays[id] = (plays[id] || 0) + 1; });
+      playersOf(m).forEach(id => { plays[id] = (plays[id] || 0) + 1; });
     });
-    const byId = id => members.find(m => Number(m.id) === id);
-    const W = [], L = [];
-    _team.forEach((v, id) => { const m = byId(id); if (!m) return; (v === 'w' ? W : L).push([m, v]); });
-    const chip = (m, v) => v === 'w'
-      ? `<span class="team-chip team-chip--w"><button class="team-chip__name" onclick="teamRemove(${m.id}, event)">${m.name}</button><button class="team-chip__x" aria-label="Bỏ ${m.name}" onclick="teamRemove(${m.id}, event)">×</button></span>`
-      : `<span class="team-chip team-chip--${v}"><button class="team-chip__name" title="${v === 'lp' ? 'Đã đóng' : 'Chưa đóng'} – chạm để đổi" onclick="teamTogglePaid(${m.id}, event)">${v === 'lp' ? '✓' : '✕'} ${m.name}</button><button class="team-chip__x" aria-label="Bỏ ${m.name}" onclick="teamRemove(${m.id}, event)">×</button></span>`;
-    const empty = '<span class="team__empty">Chưa có ai</span>';
-    document.getElementById('team-list-w').innerHTML = W.map(([m, v]) => chip(m, v)).join('') || empty;
-    document.getElementById('team-list-l').innerHTML = L.map(([m, v]) => chip(m, v)).join('') || empty;
-    document.getElementById('team-count-w').textContent = W.length;
-    document.getElementById('team-count-l').textContent = L.length;
-    const pool = members.filter(m => !_team.has(Number(m.id))).sort((a, b) => (plays[b.id] || 0) - (plays[a.id] || 0));
-    document.getElementById('team-pool').innerHTML = pool.map(m => `<button type="button" class="team-pool__chip" onclick="teamAdd(${m.id}, event)">${m.name}</button>`).join('')
-      || '<span class="team-pool__empty">Đã xếp hết thành viên</span>';
+    const sorted = members.slice().sort((a, b) => (plays[b.id] || 0) - (plays[a.id] || 0) || String(a.name).localeCompare(String(b.name), 'vi'));
+    const shown = _pickQuery ? sorted.filter(m => String(m.name || '').toLowerCase().includes(_pickQuery)) : sorted;
+    const draw = _result === 'draw';
+    document.getElementById('pick-list').innerHTML = shown.map(m => {
+      const id = Number(m.id), v = _team.get(id) || '', isL = v === 'l' || v === 'lp';
+      if (draw) {
+        const on = _drawPlayers.has(id);
+        return `<div class="pick-row"><span class="pick-row__name">${esc(m.name)}</span>
+        <div class="pick-seg" role="radiogroup" aria-label="${esc(m.name)}">
+          <button type="button" class="${on ? '' : 'on-o'}" onclick="setPick(${id},'')">Nghỉ</button>
+          <button type="button" class="${on ? 'on-p' : ''}" onclick="setPick(${id},'p')">Đá</button>
+        </div></div>`;
+      }
+      return `<div class="pick-row${isL ? ' is-l' : ''}"><span class="pick-row__name">${esc(m.name)}</span>
+        <div class="pick-seg" role="radiogroup" aria-label="${esc(m.name)}">
+          <button type="button" class="${v === '' ? 'on-o' : ''}" onclick="setPick(${id},'')">Nghỉ</button>
+          <button type="button" class="${v === 'w' ? 'on-w' : ''}" onclick="setPick(${id},'w')">Thắng</button>
+          <button type="button" class="${isL ? 'on-l' : ''}" onclick="setPick(${id},'l')">Thua</button>
+        </div>
+        <button type="button" class="pick-paid${v === 'lp' ? ' on' : ''}" title="${v === 'lp' ? 'Đã đóng tiền' : 'Chưa đóng tiền'}" aria-pressed="${v === 'lp'}" onclick="togglePickPaid(${id})">💵</button></div>`;
+    }).join('') || '<div class="pick-empty">Không tìm thấy thành viên</div>';
+    const cw = document.getElementById('pick-cnt-w'), cl = document.getElementById('pick-cnt-l'), co = document.getElementById('pick-cnt-o');
+    if (draw) {
+      const p = members.filter(m => _drawPlayers.has(Number(m.id))).length;
+      cw.hidden = true; cl.textContent = `Đá ${p}`; cl.className = 'pick-pill pick-pill--p'; co.textContent = `Nghỉ ${members.length - p}`;
+      return;
+    }
+    let w = 0, l = 0;
+    members.forEach(m => { const v = _team.get(Number(m.id)); if (v === 'w') w++; else if (v === 'l' || v === 'lp') l++; });
+    cw.hidden = false; cl.className = 'pick-pill pick-pill--l';
+    cw.textContent = `Thắng ${w}`;
+    cl.textContent = `Thua ${l}`;
+    co.textContent = `Nghỉ ${members.length - w - l}`;
   }
 
   // ── Match modal ──────────────────────────────────────────
@@ -73,13 +125,16 @@ window._fundPanels['thu-phat'] = function(signal) {
   function openMatchModal(targetMi, editId) {
     if(!window._isLoggedIn?.()) return;
     _editMatchId = editId ?? null;
-    _team = new Map();
-    setActiveTeam('w');
+    _team = new Map(); _drawPlayers = new Set();
+    _pickQuery = ''; const ps = document.getElementById('pick-search'); if (ps) ps.value = '';
+    let result = 'win', score = null;
     const isEdit = _editMatchId !== null;
     document.getElementById('match-modal-title').textContent = isEdit ? 'Sửa trận đấu' : `Thêm trận — ${MONTHS_FULL[targetMi]}`;
     if(isEdit) {
       const match=(_S?.matches||[]).find(m=>m.id==_editMatchId);
       if(match) {
+        result = isDrawMatch(match) ? 'draw' : 'win'; score = scoreOf(match);
+        playersOf(match).forEach(id => _drawPlayers.add(id));
         getWinnerIds(match).forEach(id => _team.set(Number(id), 'w'));
         (match.losers||[]).forEach(l => _team.set(Number(l.memberId), l.paid ? 'lp' : 'l'));
         document.getElementById('match-date').value=match.date||'';
@@ -95,7 +150,10 @@ window._fundPanels['thu-phat'] = function(signal) {
       document.getElementById('match-thu-them').value='';
       document.getElementById('match-ghi-chu').value='';
     }
-    renderTeamBoard();
+    document.getElementById('match-score-w').value = score ? score.w : '';
+    document.getElementById('match-score-l').value = score ? score.l : '';
+    _result = result;
+    setMatchResult(result);
     document.getElementById('match-modal').style.display='flex';
     const sh=document.querySelector('#match-modal .sheet'); if(sh) sh.scrollTop=0;
   }
@@ -151,8 +209,17 @@ window._fundPanels['thu-phat'] = function(signal) {
     if(!_S||!window._isLoggedIn?.()) return;
     const date=document.getElementById('match-date').value;
     if(!date){alert('Vui lòng chọn ngày');return;}
+    // Tỷ số: không bắt buộc; đã nhập thì đủ hai ô, thắng – thua thì đội thắng phải nhiều bàn hơn
+    const sw=document.getElementById('match-score-w').value.trim(), sl=document.getElementById('match-score-l').value.trim();
+    let score=null;
+    if(sw!==''||sl!==''){
+      if(sw===''||sl===''){showScoreErr('Nhập đủ tỷ số của cả hai đội, hoặc để trống cả hai.');return;}
+      score={w:+sw,l:+sl};
+      if(_result==='win'&&score.w<=score.l){showScoreErr('Đội thắng phải có số bàn nhiều hơn đội thua. Nếu bằng nhau, chọn Hoà.');return;}
+    }
+    // Hoà: không ai thắng / thua (giữ đúng quy ước cũ để thống kê chuỗi vẫn tính hoà)
     const selected=[], winners=[];
-    _team.forEach((v,id)=>{ if(v==='w') winners.push(id); else selected.push({memberId:id, paid:v==='lp'}); });
+    if(_result==='win') _team.forEach((v,id)=>{ if(v==='w') winners.push(id); else selected.push({memberId:id, paid:v==='lp'}); });
 
     const thuThem=window._moneyInput?.parse(document.getElementById('match-thu-them').value)||0;
     const ghiChu=document.getElementById('match-ghi-chu').value.trim();
@@ -166,10 +233,13 @@ window._fundPanels['thu-phat'] = function(signal) {
         match.date=date;match.monthIdx=mi;match.year=yr;match.thuThem=thuThem;match.ghiChuThem=ghiChu;
         match.losers=selected.map(s=>({memberId:s.memberId,paid:s.paid}));
         match.winners=winners;
+        match.result=_result;
+        if(score) match.score=score; else delete match.score;
+        if(_result==='draw') match.players=[..._drawPlayers]; else delete match.players;
       }
     } else {
       const newId=(_S.nextMaid||1);
-      _S.matches.push({id:newId,date,monthIdx:mi,year:yr,thuThem,ghiChuThem:ghiChu,
+      _S.matches.push({id:newId,date,monthIdx:mi,year:yr,thuThem,ghiChuThem:ghiChu,result:_result,...(score?{score}:{}),...(_result==='draw'?{players:[..._drawPlayers]}:{}),
         losers:selected.map(s=>({memberId:s.memberId,paid:s.paid})),winners});
       _S.nextMaid=newId+1;
     }
@@ -233,7 +303,9 @@ window._fundPanels['thu-phat'] = function(signal) {
           return member?`<span class="winner-chip"><iconify-icon icon="solar:cup-star-linear" style="font-size:13px"></iconify-icon>${member.name}</span>`:'';
         }).join('');
         // Không chọn ai thua và không ai thắng → trận hoà
-        const isDraw=!(match.losers||[]).length&&!winnerIds.length;
+        const isDraw=isDrawMatch(match), sc=scoreOf(match);
+        const drawPlayersHTML=isDraw?playersOf(match).map(id=>{const mb=members.find(x=>x.id==id);return mb?`<span class="draw-chip">${esc(mb.name)}</span>`:'';}).join(''):'';
+        const scoreHTML=sc?`<span class="score-badge" title="Tỷ số">${sc.w} – ${sc.l}</span>`:'';
         const paidCount=(match.losers||[]).filter(l=>l.paid).length;
         const biaMo=paidCount*FINE;
         const noBiaTran=(match.losers||[]).filter(l=>!l.paid).length*FINE;
@@ -246,12 +318,16 @@ window._fundPanels['thu-phat'] = function(signal) {
           <div class="match-item__header">
             <div class="match-item__num">#${rankMap[match.id]||'?'}</div>
             <div class="match-item__date">${fmtDate(match.date)}</div>
+            ${isDraw?'':scoreHTML}
             ${adminBtns}
           </div>
           ${isDraw?`<div class="match-item__team-row">
             <div class="match-item__team-label">Kết quả</div>
-            <div class="match-item__losers"><span class="draw-chip">Hoà</span></div>
-          </div>`:`<div class="match-item__team-row">
+            <div class="match-item__losers"><span class="draw-chip">Hoà${sc?` ${sc.w} – ${sc.l}`:''}</span></div>
+          </div>${drawPlayersHTML?`<div class="match-item__team-row">
+            <div class="match-item__team-label">Tham gia</div>
+            <div class="match-item__losers">${drawPlayersHTML}</div>
+          </div>`:''}`:`<div class="match-item__team-row">
             <div class="match-item__team-label">Đội thua</div>
             <div class="match-item__losers">${losersHTML||'<span style="font-size:12px;color:var(--text-muted)">Chưa chọn</span>'}</div>
           </div>`}

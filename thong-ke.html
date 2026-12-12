@@ -61,6 +61,113 @@
       .rank-row__name { font-size: 14px; }
       .rank-row__val { font-size: 13px; }
     }
+    .stat-tabs { margin-bottom: var(--space-5); }
+    .stat-panel[hidden] { display: none; }
+    /* Bảng điểm thành viên */
+    .standings-wrap { overflow-x: auto; border: 1px solid var(--bg-border); border-radius: var(--radius-xl); -webkit-overflow-scrolling: touch; }
+    .standings-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .standings-table th { position: static; padding: 10px 6px; background: var(--bg-elevated); color: var(--text-muted); font-size: 12px; font-weight: 700; text-align: center; white-space: nowrap; }
+    .standings-table td { padding: 10px 6px; text-align: center; border-top: 1px solid var(--bg-border); background: var(--bg-surface); white-space: nowrap; color: var(--text-secondary); }
+    .standings-table .st-rank { width: 34px; padding-left: 10px; }
+    .standings-table .st-name { text-align: left; min-width: 96px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary); font-weight: 600; }
+    .standings-table th.st-name { color: var(--text-muted); }
+    /* Cuộn ngang trên màn hẹp: cột hạng + tên đứng yên */
+    .standings-table .st-rank, .standings-table .st-name { position: sticky; z-index: 1; }
+    .standings-table .st-rank { left: 0; }
+    .standings-table .st-name { left: 34px; }
+    .standings-table .st-pts { color: var(--color-primary); font-weight: 800; padding-right: 12px; }
+    .standings-table td.st-gd--pos { color: var(--color-success); }
+    .standings-table td.st-gd--neg { color: var(--color-accent-light); }
+    .st-no { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--text-muted); }
+    .st-no--1 { background: rgba(255,192,46,.18); color: var(--color-primary); }
+    .st-no--2 { background: rgba(192,192,192,.18); color: #d6d6d6; }
+    .st-no--3 { background: rgba(205,127,50,.2); color: #e0a06a; }
+    .standings-table td.st-empty { padding: 24px; color: var(--text-muted); text-align: center; }
+    .standings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .standings-head .ranking-heading { min-width: 0; }
+    .st-sort-select { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; }
+    .st-sort-select iconify-icon { position: absolute; left: 12px; font-size: 16px; color: var(--text-secondary); pointer-events: none; }
+    .st-sort-select select { min-width: 0; width: auto; height: 40px; padding-left: 34px; font-size: 14px; }
+    .standings-head .section-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 767px) {
+      .standings-head { gap: 8px; }
+      .standings-head .ranking-heading { gap: 8px; }
+      .standings-head .ranking-heading__emoji iconify-icon { font-size: 26px !important; }
+      .standings-head .section-title { font-size: 15px !important; }
+      .st-sort-select iconify-icon { left: 10px; font-size: 14px; }
+      .st-sort-select select { height: 36px; padding-left: 28px; padding-right: 26px; font-size: 13px; background-position: right 8px center; }
+    }
+    /* Cột đang xếp: phủ nhẹ nền xám cả cột (kể cả ô tiêu đề), giữ nguyên màu số */
+    .standings-table { --st-sorted-bg: rgba(255,255,255,.05); }
+    [data-theme="light"] .standings-table { --st-sorted-bg: rgba(0,0,0,.04); }
+    .standings-table[data-sort-key="p"]   :is(td, th):nth-child(3),
+    .standings-table[data-sort-key="w"]   :is(td, th):nth-child(4),
+    .standings-table[data-sort-key="d"]   :is(td, th):nth-child(5),
+    .standings-table[data-sort-key="l"]   :is(td, th):nth-child(6),
+    .standings-table[data-sort-key="gd"]  :is(td, th):nth-child(8),
+    .standings-table[data-sort-key="pw"]  :is(td, th):nth-child(9),
+    .standings-table[data-sort-key="pts"] :is(td, th):nth-child(12) { background-image: linear-gradient(var(--st-sorted-bg), var(--st-sorted-bg)); }
+    /* Điện thoại: tiêu đề cột không bấm (quá hẹp), dùng ô "Xếp theo" */
+    @media (max-width: 767px) { .st-sort { pointer-events: none; cursor: default; } }
+    /* Sắp xếp theo cột: bấm tiêu đề; cột đang xếp tô vàng + mũi tên */
+    .st-sort { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+    .st-sort__ic { width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; display: none; }
+    th[aria-sort] .st-sort { color: var(--color-primary); }
+    th[aria-sort="descending"] .st-sort__ic { display: inline-block; border-top: 4.5px solid currentColor; }
+    th[aria-sort="ascending"] .st-sort__ic { display: inline-block; border-bottom: 4.5px solid currentColor; }
+    .st-sort:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+    /* Tỷ lệ thắng / hoà / thua */
+    /* Điện thoại: đệm ô gọn để cả bảng vừa khung, không phải cuộn ngang */
+    @media (max-width: 767px) {
+      .standings-table th, .standings-table td { padding-left: 3px; padding-right: 3px; }
+      .standings-table .st-rank { width: 30px; padding-left: 8px; }
+      .standings-table .st-name { left: 30px; min-width: 84px; max-width: 112px; padding-left: 6px; }
+      .standings-table .st-pts { padding-right: 10px; }
+    }
+    .standings-table .st-pct { color: var(--text-primary); font-weight: 600; }
+    .standings-table .st-desk { display: none; }
+    @media (min-width: 768px) { .standings-table .st-desk { display: table-cell; } }
+    .standings-table tr.st-few td.st-pct { color: var(--text-muted); font-weight: 500; }   /* đá dưới 3 trận: tỷ lệ chưa ổn định (chỉ chữ nhạt, nền giữ nguyên) */
+    .standings-table tbody tr[data-id] { cursor: pointer; }
+    .standings-table tbody tr[data-id]:hover td { background: var(--bg-hover); }
+    .standings-table tbody tr[data-id]:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+    .st-name__txt { display: block; overflow: hidden; text-overflow: ellipsis; }
+    /* Bảng chi tiết thành viên */
+    .ms-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--bg-border); margin: 4px 0 14px; }
+    .ms-bar span { display: block; height: 100%; }
+    .ms-bar .w { background: var(--color-success); } .ms-bar .d { background: #8a8a96; } .ms-bar .l { background: var(--color-accent-light); }
+    .ms-pcts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ms-pct { padding: 12px; border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--bg-border); }
+    .ms-pct__lbl { font-size: 12px; font-weight: 700; }
+    .ms-pct__val { font-family: 'DINOT Num', var(--font-sans); font-size: 26px; font-weight: 700; line-height: 1.2; margin-top: 2px; }
+    .ms-pct__sub { font-size: 12px; color: var(--text-muted); }
+    .ms-pct--w .ms-pct__lbl, .ms-pct--w .ms-pct__val { color: var(--color-success); }
+    .ms-pct--d .ms-pct__lbl, .ms-pct--d .ms-pct__val { color: var(--text-secondary); }
+    .ms-pct--l .ms-pct__lbl, .ms-pct--l .ms-pct__val { color: var(--color-accent-light); }
+    .ms-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; border: 1px solid var(--bg-border); border-radius: 14px; overflow: hidden; }
+    .ms-kpi { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; background: var(--bg-surface); border-top: 1px solid var(--bg-border); font-size: 13px; color: var(--text-secondary); }
+    .ms-kpi:nth-child(-n+2) { border-top: 0; }
+    .ms-kpi:nth-child(odd) { border-right: 1px solid var(--bg-border); }
+    .ms-kpi b { font-family: 'DINOT Num', var(--font-sans); font-size: 16px; color: var(--text-primary); white-space: nowrap; }
+    .ms-kpi--full { grid-column: 1 / -1; border-right: 0 !important; }
+    /* Popup ở giữa màn hình (cả điện thoại) */
+    #member-stat-sheet { align-items: center; justify-content: center; padding: 16px; }
+    #member-stat-sheet .ms-sheet { width: 100%; max-width: 420px; max-height: calc(100dvh - 32px); overflow-y: auto;
+      border-radius: var(--radius-xl); border: 1px solid var(--bg-stroke); padding: var(--space-5) var(--sheet-pad-x) var(--space-5); }
+    #member-stat-sheet .modal-handle { display: none; }
+    .ms-kpi--col { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; }
+    .ms-kpi--col small { align-self: flex-start; text-align: left; }   /* khoảng ngày căn trái theo nhãn; số vẫn căn phải cùng dòng nhãn */
+    .ms-kpi__row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ms-kpi--col b { font-size: 16px; }
+    .ms-kpi--col small { font-size: 12px; color: var(--text-muted); }
+    .ms-kpi b.ms-w { color: var(--color-success); }
+    .ms-kpi b.ms-l { color: var(--color-accent-light); }
+    .ms-note { margin-top: 12px; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+    /* Mặc định hiện 10 dòng đầu, bấm "Xem cả bảng" để mở */
+    .standings-table.is-collapsed tbody tr:nth-child(n+11) { display: none; }
+    .standings-more { display: block; width: 100%; margin-top: 8px; height: 40px; border-radius: 12px; border: 1px solid var(--bg-border); background: var(--bg-elevated); color: var(--text-secondary); font: 600 13px var(--font-sans); cursor: pointer; }
+    .standings-more[hidden] { display: none; }
+    .standings-note { margin: 10px 2px 0; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
     /* Bục 1-2-3 lần lượt mọc lên khi vẽ: hạng 1 trước, rồi 2, rồi 3 */
     @media (prefers-reduced-motion: no-preference) {
       body[data-active="thong-ke"] .podium-card { transform-origin: 50% 100%; animation: podiumRise .55s cubic-bezier(.34,1.45,.64,1) both; }
@@ -96,6 +203,45 @@
         <select class="year-selector thu-thang-year-selector" id="year-select" aria-label="Chọn năm hoặc tất cả"></select>
       </div>
 
+      <!-- Hai phần tách riêng: Xếp hạng (bảng điểm) | Phong độ (top + chuỗi) (đổi tab trong trang, nhớ lựa chọn) -->
+      <div class="toggle-tab-group stat-tabs" role="tablist" aria-label="Phần thống kê">
+        <button class="toggle-tab" type="button" role="tab" id="stat-tab-standings" data-stat-tab="standings" aria-controls="stat-panel-standings">Xếp hạng</button>
+        <button class="toggle-tab" type="button" role="tab" id="stat-tab-rankings" data-stat-tab="rankings" aria-controls="stat-panel-rankings">Phong độ</button>
+      </div>
+
+      <div class="stat-panel" id="stat-panel-standings" role="tabpanel" aria-labelledby="stat-tab-standings">
+      <!-- Bảng điểm thành viên: tính như bảng xếp hạng câu lạc bộ (thắng 3, hoà 1, thua 0) -->
+      <section class="standings" aria-labelledby="standings-title">
+        <div class="standings-head">
+          <div class="ranking-heading">
+            <span class="ranking-heading__emoji" aria-hidden="true"><iconify-icon icon="solar:cup-first-bold-duotone" style="font-size:30px;color:var(--color-primary)"></iconify-icon></span>
+            <div><div class="section-overline" style="margin-bottom:0px">Bảng xếp hạng</div><div class="section-title" style="font-size:16px" id="standings-title">Bảng điểm thành viên</div></div>
+          </div>
+          <!-- Xếp theo (luôn cao → thấp). Trên điện thoại chỉ dùng ô này; desktop bấm được cả tiêu đề cột -->
+          <label class="st-sort-select">
+            <iconify-icon icon="solar:sort-vertical-linear" aria-hidden="true"></iconify-icon>
+            <select class="year-selector" id="standings-sort" aria-label="Xếp bảng điểm theo">
+              <option value="pts">Điểm</option><option value="pw">% thắng</option><option value="gd">Hiệu số</option>
+              <option value="p">Số trận</option><option value="w">Thắng</option><option value="d">Hoà</option><option value="l">Thua</option>
+            </select>
+          </label>
+        </div>
+        <div class="standings-wrap"><table class="standings-table">
+          <thead><tr>
+            <th class="st-rank" scope="col">#</th><th class="st-name" scope="col">Thành viên</th>
+            <th scope="col" data-sort="p"><button type="button" class="st-sort" title="Sắp xếp theo số trận">Tr<span class="st-sort__ic" aria-hidden="true"></span></button></th><th scope="col" data-sort="w"><button type="button" class="st-sort" title="Sắp xếp theo số trận thắng">T<span class="st-sort__ic" aria-hidden="true"></span></button></th><th scope="col" data-sort="d"><button type="button" class="st-sort" title="Sắp xếp theo số trận hoà">H<span class="st-sort__ic" aria-hidden="true"></span></button></th><th scope="col" data-sort="l"><button type="button" class="st-sort" title="Sắp xếp theo số trận thua">B<span class="st-sort__ic" aria-hidden="true"></span></button></th>
+            <th scope="col" title="Bàn thắng – bàn thua của đội">BT–BB</th><th scope="col" data-sort="gd"><button type="button" class="st-sort" title="Sắp xếp theo hiệu số">HS<span class="st-sort__ic" aria-hidden="true"></span></button></th>
+            <th class="st-pct" scope="col" data-sort="pw"><button type="button" class="st-sort" title="Sắp xếp theo tỷ lệ thắng">%T<span class="st-sort__ic" aria-hidden="true"></span></button></th><th class="st-pct st-desk" scope="col" title="Tỷ lệ hoà">%H</th><th class="st-pct st-desk" scope="col" title="Tỷ lệ thua">%B</th>
+            <th class="st-pts" scope="col" data-sort="pts"><button type="button" class="st-sort" title="Sắp xếp theo điểm">Đ<span class="st-sort__ic" aria-hidden="true"></span></button></th>
+          </tr></thead>
+          <tbody id="standings-body"><tr><td colspan="12" class="st-empty">Chưa có dữ liệu</td></tr></tbody>
+        </table></div>
+        <button type="button" class="standings-more" id="standings-more" hidden onclick="toggleStandings()"></button>
+        <p class="standings-note">Thắng 3 điểm · Hoà 1 điểm · Thua 0 điểm. Hạng (#) xếp theo Điểm → Hiệu số → Bàn thắng; chọn "Xếp theo" để xem theo cột khác (cột đang xếp tô vàng). Chạm vào một người để xem chi tiết; tỷ lệ % hiện mờ khi mới đá dưới 3 trận. Chỉ tính trận có ghi đội thắng (ghi từ 07/08/2026) và trận hoà có ghi người đá; bàn thắng – bàn thua tính ở trận có nhập tỷ số.</p>
+      </section>
+      </div><!-- /stat-panel-standings -->
+
+      <div class="stat-panel" id="stat-panel-rankings" role="tabpanel" aria-labelledby="stat-tab-rankings">
       <div class="rank-grid">
       <section class="rank-section rank-section--lose">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
@@ -156,6 +302,7 @@
         </div>
       </section>
       </div><!-- /rank-grid -->
+      </div><!-- /stat-panel-rankings -->
 
     </main>
   </div>
@@ -177,6 +324,17 @@
 </div>
 
 <!-- Bia Win Ranking Sheet -->
+<!-- Chi tiết một thành viên trong Bảng điểm: tỷ lệ thắng / hoà / thua và các chỉ số -->
+<div class="sheet-backdrop" id="member-stat-sheet" style="display:none" role="dialog" aria-modal="true" aria-labelledby="ms-title" onclick="if(event.target===this)closeMemberStat()">
+  <div class="sheet fade-in ms-sheet">
+    <div class="modal-handle"></div>
+    <div class="dlg-head">
+      <div class="dlg-head__text"><h2 class="dlg-head__title" id="ms-title">Thành viên</h2><p class="dlg-head__desc" id="ms-desc"></p></div>
+      <button class="btn btn-close" aria-label="Đóng" onclick="closeMemberStat()"><svg class="btn-close__ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="ms-body"></div>
+  </div>
+</div>
 <div class="sheet-backdrop rank-sheet-backdrop" id="bia-win-ranking-sheet" style="display:none" onclick="if(event.target===this)closeBiaWinRankingSheet()">
   <div class="sheet fade-in rank-sheet">
     <div class="modal-handle"></div>
@@ -252,7 +410,8 @@
 
   // ── Chuỗi phong độ ───────────────────────────────────────
   // Luật:
-  //  - Trận không có ai thắng và không có ai thua = hoà → cắt chuỗi của mọi người.
+  //  - Trận không có ai thắng và không có ai thua = hoà → cắt chuỗi của người có đá (match.players);
+  //    trận hoà cũ chưa ghi người đá thì cắt chuỗi của mọi người.
   //  - Có tên trong danh sách thắng → +1 chuỗi thắng; danh sách thua → +1 chuỗi thua.
   //  - Không có tên ở cả hai (vắng) → chuỗi giữ nguyên. Tuần không đá cũng giữ nguyên.
   //  - Trận trước WIN_DATA_FROM chưa ghi người thắng: ai không thua thì cắt chuỗi
@@ -272,7 +431,11 @@
       const date = m.date || '';
       const W = new Set(getWinnerIds(m));
       const L = new Set((m.losers||[]).map(l=>Number(l.memberId)));
-      if (!W.size && !L.size) { Object.keys(cur).forEach(id => delete cur[id]); return; } // hoà
+      if (!W.size && !L.size) {   // hoà: cắt chuỗi của người có đá; trận hoà cũ không ghi người đá → cắt của mọi người
+        const P = (Array.isArray(m.players) ? m.players : Object.values(m.players || {})).map(Number);
+        if (P.length) P.forEach(id => delete cur[id]); else Object.keys(cur).forEach(id => delete cur[id]);
+        return;
+      }
       const hasWinData = W.size > 0 && date >= WIN_DATA_FROM;
       allIds.forEach(id => {
         let r = null;
@@ -328,6 +491,139 @@
     return _scope === 'all' ? all : all.filter(m => window._fcFinance.matchYear(m) === _year);
   }
 
+  // ── Bảng điểm thành viên (như bảng xếp hạng CLB: thắng 3, hoà 1, thua 0) ──
+  // Chỉ tính trận có đủ dữ liệu: có ghi đội thắng, hoặc hoà có ghi người đá (match.players).
+  // Trận cũ chỉ ghi đội thua (trước 07/08/2026) bị bỏ qua để không cộng lệch.
+  // Bàn thắng – bàn thua là tỷ số của đội mình trong trận (match.score = {w, l}).
+  function computeStandings(matches) {
+    const rows = {};
+    const row = id => rows[id] ??= { id, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+    const listOf = v => (Array.isArray(v) ? v : Object.values(v || {}));
+    matches.forEach(m => {
+      const W = getWinnerIds(m), L = listOf(m.losers).map(x => Number(x.memberId)).filter(Number.isFinite);
+      const P = listOf(m.players).map(Number).filter(Number.isFinite);
+      const sc = m.score && Number.isFinite(+m.score.w) && Number.isFinite(+m.score.l) ? { w: +m.score.w, l: +m.score.l } : null;
+      const draw = m.result === 'draw' || (!W.length && !L.length);
+      if (draw) {
+        P.forEach(id => { const r = row(id); r.p++; r.d++; r.pts += 1; if (sc) { r.gf += sc.w; r.ga += sc.l; } });
+        return;
+      }
+      if (!W.length) return;   // chưa ghi đội thắng → không đủ dữ liệu
+      W.forEach(id => { const r = row(id); r.p++; r.w++; r.pts += 3; if (sc) { r.gf += sc.w; r.ga += sc.l; } });
+      L.forEach(id => { const r = row(id); r.p++; r.l++; if (sc) { r.gf += sc.l; r.ga += sc.w; } });
+    });
+    return Object.values(rows);
+  }
+  let _standingsOpen = false, _standingsTotal = 0;
+  window.toggleStandings = function () {
+    _standingsOpen = !_standingsOpen;
+    document.querySelector('.standings-table').classList.toggle('is-collapsed', !_standingsOpen);
+    document.getElementById('standings-more').textContent = _standingsOpen ? 'Thu gọn' : `Xem cả bảng (${_standingsTotal})`;
+  };
+  // ── Sắp xếp bảng điểm ──
+  const officialOrder = (a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || b.w - a.w || String(a.m.name).localeCompare(String(b.m.name), 'vi');
+  const SORT_VAL = { p: r => r.p, w: r => r.w, d: r => r.d, l: r => r.l, gd: r => r.gd, pw: r => r.p ? r.w / r.p : 0, pts: r => r.pts };
+  let _standSort = { key: 'pts', dir: -1 }, _standingsList = [], _standingsMembers = [];
+  function sortForView(list) {
+    const f = SORT_VAL[_standSort.key] || SORT_VAL.pts, d = _standSort.dir;
+    return list.slice().sort((a, b) => (f(a) - f(b)) * d || officialOrder(a, b));
+  }
+  function paintSortHeaders() {
+    document.querySelectorAll('.standings-table th[data-sort]').forEach(th => {
+      if (th.dataset.sort === _standSort.key) th.setAttribute('aria-sort', _standSort.dir < 0 ? 'descending' : 'ascending');
+      else th.removeAttribute('aria-sort');
+    });
+    const t = document.querySelector('.standings-table'); if (t) t.dataset.sortKey = _standSort.key;
+    const sel = document.getElementById('standings-sort'); if (sel && sel.value !== _standSort.key) sel.value = _standSort.key;
+  }
+  // Ô "Xếp theo": luôn xếp cao → thấp
+  document.getElementById('standings-sort')?.addEventListener('change', e => {
+    _standSort = { key: e.target.value, dir: -1 };
+    renderStandings(_standingsMatches, _standingsMembers);
+  });
+  // Desktop: bấm tiêu đề — cột mới → giảm dần; bấm lại cùng cột → đảo chiều
+  document.querySelector('.standings-table thead')?.addEventListener('click', e => {
+    if (window.innerWidth < 768) return;
+    const th = e.target.closest('th[data-sort]'); if (!th) return;
+    const key = th.dataset.sort;
+    _standSort = _standSort.key === key ? { key, dir: -_standSort.dir } : { key, dir: -1 };
+    renderStandings(_standingsMatches, _standingsMembers);   // chỉ vẽ lại bảng điểm
+  });
+
+  function renderStandings(matches, members) {
+    const body = document.getElementById('standings-body'); if (!body) return;
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const list = computeStandings(matches)
+      .map(r => ({ ...r, m: members.find(x => x.id == r.id), gd: r.gf - r.ga }))
+      .filter(r => r.m && r.p > 0)
+      .sort(officialOrder);
+    // Hạng chính thức luôn theo Điểm; cách xem có thể xếp theo cột khác
+    list.forEach((r, i) => { r.rank = i + 1; });
+    _standingsList = list;
+    paintSortHeaders();
+    const view = sortForView(list);
+    const more = document.getElementById('standings-more'), table = body.closest('table');
+    _standingsTotal = list.length;
+    table.classList.toggle('is-collapsed', !_standingsOpen);
+    more.hidden = list.length <= 10;
+    more.textContent = _standingsOpen ? 'Thu gọn' : `Xem cả bảng (${list.length})`;
+    if (!list.length) { body.innerHTML = '<tr><td colspan="12" class="st-empty">Chưa có trận nào đủ dữ liệu để tính điểm</td></tr>'; return; }
+    _standingsById = {};
+    list.forEach(r => { _standingsById[r.id] = r; });
+    body.innerHTML = view.map(r => { const pc = pctOf(r), i = r.rank - 1; return `<tr data-id="${r.id}" tabindex="0" class="${r.p < MIN_PCT_MATCHES ? 'st-few' : ''}" aria-label="Xem chi tiết ${esc(r.m.name)}">
+      <td class="st-rank"><span class="st-no${i < 3 ? ` st-no--${i + 1}` : ''}">${i + 1}</span></td>
+      <td class="st-name" title="${esc(r.m.name)}"><span class="st-name__txt">${esc(r.m.name)}</span></td>
+      <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
+      <td>${r.gf}–${r.ga}</td>
+      <td class="${r.gd > 0 ? 'st-gd--pos' : r.gd < 0 ? 'st-gd--neg' : ''}">${r.gd > 0 ? '+' : ''}${r.gd}</td>
+      <td class="st-pct">${pc.w}%</td><td class="st-pct st-desk">${pc.d}%</td><td class="st-pct st-desk">${pc.l}%</td>
+      <td class="st-pts">${r.pts}</td></tr>`; }).join('');
+  }
+
+  // Tỷ lệ % trên số trận đủ dữ liệu (cột Tr)
+  const MIN_PCT_MATCHES = 3;
+  let _standingsById = {}, _standingsMatches = [];
+  const pctOf = r => { const p = r.p || 1; return { w: Math.round(r.w / p * 100), d: Math.round(r.d / p * 100), l: Math.round(r.l / p * 100) }; };
+  const wdlBar = (pc, cls) => `<span class="${cls}" aria-hidden="true">${[['w', 'w'], ['d', 'd'], ['l', 'l']].map(([k, c]) => pc[k] ? `<span class="${c}" style="width:${pc[k]}%"></span>` : '').join('')}</span>`;
+  document.getElementById('standings-body')?.addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openMemberStat(tr.dataset.id); });
+  document.getElementById('standings-body')?.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-id]')) { e.preventDefault(); openMemberStat(e.target.dataset.id); } });
+
+  window.openMemberStat = function (id) {
+    const r = _standingsById[id]; if (!r) return;
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pc = pctOf(r);
+    const { cur: curAll, best } = computeStreaks(_standingsMatches);
+    const cur = curAll[r.id];
+    const streak = cur ? `${cur.type === 'W' ? 'Thắng' : 'Thua'} ${cur.n} trận liền` : '—';
+    // Chuỗi dài nhất (cùng cách tính với tab Xếp hạng & phong độ)
+    const dm = d => { const p = (d || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}` : d; };
+    // Chuỗi chưa bị cắt: "bắt đầu → nay" (chấm màu), giống phần chuỗi ở tab Xếp hạng & phong độ
+    const bestCell = (b, lbl, cls, type) => {
+      const live = b && cur && cur.type === type && cur.start === b.start;
+      const range = !b ? 'Chưa có' : live ? `${dm(b.start)} → <span class="streak-live streak-live--${type}" title="Chuỗi đang tiếp diễn">nay</span>`
+        : b.n > 1 ? `${dm(b.start)} → ${dm(b.end)}` : dm(b.start);
+      return `<div class="ms-kpi ms-kpi--col"><div class="ms-kpi__row"><span>${lbl}</span><b class="${b ? cls : ''}">${b ? b.n : '—'}</b></div><small class="streak-range">${range}</small></div>`;
+    };
+    document.getElementById('ms-title').textContent = r.m.name;
+    document.getElementById('ms-desc').textContent = `Hạng ${r.rank} · ${_scope === 'all' ? 'Tất cả các năm' : 'Năm ' + _year}`;
+    const box = (k, lbl, n) => `<div class="ms-pct ms-pct--${k}"><div class="ms-pct__lbl">${lbl}</div><div class="ms-pct__val">${pc[k]}%</div><div class="ms-pct__sub">${n}/${r.p} trận</div></div>`;
+    document.getElementById('ms-body').innerHTML = `
+      ${wdlBar(pc, 'ms-bar')}
+      <div class="ms-pcts">${box('w', 'Thắng', r.w)}${box('d', 'Hoà', r.d)}${box('l', 'Thua', r.l)}</div>
+      <div class="ms-kpis">
+        <div class="ms-kpi">Số trận <b>${r.p}</b></div>
+        <div class="ms-kpi">Điểm <b style="color:var(--color-primary)">${r.pts}</b></div>
+        <div class="ms-kpi"><span style="white-space:nowrap">Bàn thắng/thua</span> <b>${r.gf}–${r.ga}</b></div>
+        <div class="ms-kpi">Hiệu số <b class="${r.gd > 0 ? 'st-gd--pos' : r.gd < 0 ? 'st-gd--neg' : ''}" style="color:${r.gd > 0 ? 'var(--color-success)' : r.gd < 0 ? 'var(--color-accent-light)' : 'inherit'}">${r.gd > 0 ? '+' : ''}${r.gd}</b></div>
+        ${bestCell(best.W[r.id], 'Thắng dài nhất', 'ms-w', 'W')}
+        ${bestCell(best.L[r.id], 'Thua dài nhất', 'ms-l', 'L')}
+        <div class="ms-kpi ms-kpi--full">Chuỗi hiện tại <b>${esc(streak)}</b></div>
+      </div>
+      ${r.p < MIN_PCT_MATCHES ? `<p class="ms-note">Mới đá ${r.p} trận — tỷ lệ chưa ổn định.</p>` : ''}`;
+    document.getElementById('member-stat-sheet').style.display = 'flex';
+  };
+  window.closeMemberStat = function () { document.getElementById('member-stat-sheet').style.display = 'none'; };
+
   // Trang được báo vẽ lại nhiều lần khi mở (bản cache → đăng nhập → dữ liệu Firebase).
   // Số liệu không đổi thì bỏ qua — để hiệu ứng bục 1-2-3 chỉ chạy một lần, không giật lại.
   let _renderSig = null;
@@ -339,6 +635,8 @@
     if (sig === _renderSig) return;
     _renderSig = sig;
     document.getElementById('stat-subtitle').textContent = (_scope === 'all' ? 'Tất cả các năm' : `Năm ${_year}`) + ` · ${matches.length} trận`;
+    _standingsMatches = matches; _standingsMembers = members;
+    renderStandings(matches, members);
     renderLeaderboard(matches, members);
     renderStreaks(matches, members);
   }
@@ -348,12 +646,31 @@
     if (sel) {
       const curY = new Date().getFullYear(), maxY = Math.max(curY, BASE_YEAR);
       sel.innerHTML = '';
-      // "Tất cả" đứng đầu, sau đó các năm mới → cũ; mặc định là năm hiện tại
-      sel.add(new Option('Tất cả', 'all', false, _scope === 'all'));
+      // Mặc định năm hiện tại. Chỉ khi có từ 2 năm trở lên mới có "Tất cả" (đứng đầu) và các năm mới → cũ;
+      // mới có 1 năm thì ô chỉ có năm đó và bị khoá như các trang khác.
+      const multi = maxY > BASE_YEAR;
+      if (!multi && _scope === 'all') _scope = 'year';
+      if (multi) sel.add(new Option('Tất cả', 'all', false, _scope === 'all'));
       for (let y = maxY; y >= BASE_YEAR; y--) sel.add(new Option(String(y), y, false, _scope === 'year' && y === _year));
+      sel.disabled = sel.options.length <= 1;
     }
     window._currentYear = _year;
   }
+
+  // ── Tab Xếp hạng (bảng điểm) | Phong độ (top + chuỗi) ──
+  const STAT_TAB_KEY = 'fc-stat-tab';
+  function setStatTab(tab) {
+    if (tab !== 'rankings') tab = 'standings';
+    document.querySelectorAll('[data-stat-tab]').forEach(b => {
+      const on = b.dataset.statTab === tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    });
+    document.getElementById('stat-panel-standings').hidden = tab !== 'standings';
+    document.getElementById('stat-panel-rankings').hidden = tab !== 'rankings';
+    try { localStorage.setItem(STAT_TAB_KEY, tab); } catch (e) {}
+  }
+  let _savedTab = null; try { _savedTab = localStorage.getItem(STAT_TAB_KEY); } catch (e) {}
+  setStatTab(_savedTab);
+  document.querySelectorAll('[data-stat-tab]').forEach(b => b.addEventListener('click', () => setStatTab(b.dataset.statTab)));
 
   window.onComponentsReady = function () {
     updateYearUI();

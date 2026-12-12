@@ -51,35 +51,63 @@
       padding: 16px var(--sheet-pad-x); /* trên = dưới để tiêu đề và nút đóng nằm giữa thanh */
       background: var(--bg-surface);
     }
+    /* Điện thoại: form thêm/sửa trận mở toàn màn hình (không bo góc, chừa tai thỏ) */
+    @media (max-width: 767px) {
+      #match-modal { align-items: stretch; padding: 0; }
+      #match-modal .sheet { height: 100dvh; max-height: 100dvh; max-width: none; border-radius: 0; border-top: 0;
+        padding-top: calc(var(--space-5) + env(safe-area-inset-top, 0px)); }
+      #match-modal .modal-handle { display: none; }
+      #match-modal .sheet-head { top: calc((var(--space-5) + env(safe-area-inset-top, 0px)) * -1);
+        margin-top: calc((var(--space-5) + env(safe-area-inset-top, 0px)) * -1);
+        padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
+    }
     @media (min-width: 768px) { /* desktop: .sheet đệm 24px mọi phía */
       .sheet-head { top: calc(var(--space-6) * -1); margin-top: calc(var(--space-6) * -1); }
     }
     /* ── Chia đội (form thêm/sửa trận) ──
        Chạm ô đội để chọn đội đang thêm, chạm tên ở "Chưa xếp đội" để đưa vào.
        Đội thua: chạm tên đổi đã đóng/chưa đóng, chạm × để bỏ ra. */
-    .team-board { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .team { border-radius: 14px; padding: 10px; min-height: 110px; border: 1.5px dashed var(--bg-border); background: var(--bg-surface); cursor: pointer; transition: border-color .12s, background .12s; }
-    .team.is-active { border-style: solid; }
-    .team--w.is-active { border-color: rgba(46,204,113,.6); background: rgba(46,204,113,.06); }
-    .team--l.is-active { border-color: rgba(224,57,44,.6); background: rgba(224,57,44,.06); }
-    .team__head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
-    .team--w .team__head { color: var(--color-success); }
-    .team--l .team__head { color: var(--color-accent-light); }
-    .team__list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .team__empty { font-size: 12px; color: var(--text-muted); }
-    .team__note { margin-top: 8px; font-size: 11px; color: var(--text-muted); }
-    .team-chip { display: inline-flex; align-items: center; height: 30px; border-radius: 999px; font: 600 12px var(--font-sans); overflow: hidden; }
-    .team-chip button { height: 100%; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-    .team-chip__name { padding: 0 4px 0 10px; display: inline-flex; align-items: center; gap: 4px; }
-    .team-chip__x { padding: 0 9px 0 4px; opacity: .75; }
-    .team-chip--w { background: rgba(46,204,113,.15); color: var(--color-success); }
-    .team-chip--l { background: rgba(224,57,44,.15); color: var(--color-accent-light); }
-    .team-chip--lp { background: rgba(46,204,113,.15); color: var(--color-success); }
-    .team-pool-title { margin: 12px 0 8px; font-size: 13px; font-weight: 700; color: var(--text-secondary); }
-    .team-pool-title span { font-weight: 500; color: var(--text-muted); }
-    .team-pool { display: flex; flex-wrap: wrap; gap: 8px; }
-    .team-pool__chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--bg-stroke); background: var(--bg-elevated); color: var(--text-secondary); font: 600 13px var(--font-sans); cursor: pointer; }
-    .team-pool__empty { font-size: 13px; color: var(--text-muted); }
+    /* Form trận — Kết quả (Thắng–thua | Hoà), tỷ số, và chọn người theo phương án A:
+       mỗi người một dòng, nút Nghỉ / Thắng / Thua; chọn Thua thì hiện nút 💵 đã đóng tiền */
+    .result-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--bg-border); }
+    .result-seg button { height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--text-secondary); font: 700 14px var(--font-sans); cursor: pointer; }
+    .result-seg button.is-on { background: rgba(255,192,46,.15); color: var(--color-primary); box-shadow: inset 0 0 0 1px rgba(255,192,46,.35); }
+    /* Dòng tỷ số: (W) [ 3 ] : [ 1 ] (L) — hoà: (D) … (D); ô nhập ngắn, cả dòng nằm giữa */
+    .score-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .score-tag { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      font: 800 14px var(--font-sans); }
+    .score-tag--w { background: rgba(46,204,113,.15); color: var(--color-success); box-shadow: inset 0 0 0 1.5px rgba(46,204,113,.45); }
+    .score-tag--l { background: rgba(224,57,44,.15); color: var(--color-accent-light); box-shadow: inset 0 0 0 1.5px rgba(224,57,44,.45); }
+    .score-row.is-draw .score-tag { background: var(--bg-elevated); color: var(--text-secondary); box-shadow: inset 0 0 0 1.5px var(--bg-stroke); }
+    .score-input { width: 64px; height: 48px; padding: 0; text-align: center; font-family: 'DINOT Num', var(--font-sans); font-size: 22px; font-weight: 700; }
+    .score-input:disabled { opacity: .6; }
+    .score-colon { font-size: 22px; font-weight: 800; color: var(--text-muted); }
+    .score-err { font-size: 12px; color: var(--color-accent-light); margin-top: 6px; }
+    #match-modal [hidden] { display: none !important; }   /* .field đặt display:flex — để thuộc tính hidden vẫn ẩn được */
+    .draw-note { padding: 12px 14px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--bg-border); font-size: 13px; color: var(--text-secondary); }
+    .pick-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pick-count { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pick-pill { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .pick-pill--w { background: rgba(46,204,113,.12); color: var(--color-success); }
+    .pick-pill--l { background: rgba(224,57,44,.12); color: var(--color-accent-light); }
+    .pick-pill--o { background: var(--bg-elevated); color: var(--text-muted); }
+    .pick-search { margin-bottom: 8px; }
+    .pick-list { display: flex; flex-direction: column; border: 1px solid var(--bg-border); border-radius: 14px; overflow: hidden; }
+    .pick-row { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: var(--bg-surface); border-top: 1px solid var(--bg-border); }
+    .pick-row:first-child { border-top: 0; }
+    .pick-row__name { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pick-seg { display: flex; flex-shrink: 0; background: var(--bg-elevated); border: 1px solid var(--bg-border); border-radius: 10px; padding: 2px; }
+    .pick-seg button { height: 32px; min-width: 50px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); font: 700 12px var(--font-sans); cursor: pointer; }
+    .pick-seg button.on-o { background: var(--bg-border); color: var(--text-primary); }
+    .pick-seg button.on-w { background: rgba(46,204,113,.18); color: var(--color-success); }
+    .pick-seg button.on-l { background: rgba(224,57,44,.18); color: var(--color-accent-light); }
+    .pick-seg button.on-p { background: rgba(255,192,46,.16); color: var(--color-primary); }   /* hoà: có đá */
+    .pick-pill--p { background: rgba(255,192,46,.12); color: var(--color-primary); }
+    .pick-paid { flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--bg-border); background: transparent; font-size: 15px; cursor: pointer; visibility: hidden; filter: grayscale(1); opacity: .55; }
+    .pick-row.is-l .pick-paid { visibility: visible; }
+    .pick-paid.on { background: rgba(46,204,113,.15); border-color: rgba(46,204,113,.45); filter: none; opacity: 1; }
+    .pick-empty { padding: 16px; font-size: 13px; color: var(--text-muted); text-align: center; background: var(--bg-surface); }
+    .score-badge { font-family: 'DINOT Num', var(--font-sans); font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--bg-stroke); color: var(--text-primary); white-space: nowrap; }
     .month-accordion-card { border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--bg-border); background: var(--bg-surface); }
     .month-accordion-header {
       display: flex; align-items: center; justify-content: space-between;
@@ -342,20 +370,30 @@
         <input type="hidden" id="match-date">
       </div>
       <div class="field">
-        <label>Chia đội</label>
-        <div class="team-board">
-          <div class="team team--w is-active" data-team="w" onclick="setActiveTeam('w')" role="button" aria-pressed="true">
-            <div class="team__head"><span>🏆 Đội thắng</span><span id="team-count-w">0</span></div>
-            <div class="team__list" id="team-list-w"></div>
-          </div>
-          <div class="team team--l" data-team="l" onclick="setActiveTeam('l')" role="button" aria-pressed="false">
-            <div class="team__head"><span>✕ Đội thua</span><span id="team-count-l">0</span></div>
-            <div class="team__list" id="team-list-l"></div>
-            <div class="team__note">Chạm tên: đã đóng / chưa đóng</div>
-          </div>
+        <label>Kết quả</label>
+        <div class="result-seg" role="radiogroup" aria-label="Kết quả trận">
+          <button type="button" data-result="win" role="radio" aria-checked="true" onclick="setMatchResult('win')">🏆 Thắng – thua</button>
+          <button type="button" data-result="draw" role="radio" aria-checked="false" onclick="setMatchResult('draw')">🤝 Hoà</button>
         </div>
-        <div class="team-pool-title">Chưa xếp đội <span>· chạm để thêm vào <b id="team-active-name">đội thắng</b></span></div>
-        <div class="team-pool" id="team-pool"></div>
+      </div>
+      <div class="field">
+        <div class="score-row" role="group" aria-label="Tỷ số (không bắt buộc)">
+          <span class="score-tag score-tag--w" id="score-lbl-w" title="Đội thắng">W</span>
+          <input type="text" inputmode="numeric" maxlength="2" class="input score-input" data-clear-inited="1" id="match-score-w" placeholder="–" autocomplete="off" aria-label="Số bàn đội thắng">
+          <span class="score-colon">:</span>
+          <input type="text" inputmode="numeric" maxlength="2" class="input score-input" data-clear-inited="1" id="match-score-l" placeholder="–" autocomplete="off" aria-label="Số bàn đội thua">
+          <span class="score-tag score-tag--l" id="score-lbl-l" title="Đội thua">L</span>
+        </div>
+        <div class="score-err" id="match-score-err" hidden></div>
+      </div>
+      <div class="draw-note" id="draw-note" hidden>🤝 Trận hoà: không ai phải nộp quỹ bia. Chọn người có đá bên dưới — chuỗi thắng/thua của họ dừng lại.</div>
+      <div class="field" id="pick-field">
+        <div class="pick-head">
+          <label style="margin:0">Thành viên</label>
+          <div class="pick-count"><span class="pick-pill pick-pill--w" id="pick-cnt-w">Thắng 0</span><span class="pick-pill pick-pill--l" id="pick-cnt-l">Thua 0</span><span class="pick-pill pick-pill--o" id="pick-cnt-o">Nghỉ 0</span></div>
+        </div>
+        <input type="text" class="input pick-search" id="pick-search" placeholder="Tìm thành viên…" autocomplete="off" oninput="filterPick(this.value)">
+        <div class="pick-list" id="pick-list"></div>
       </div>
       <div class="field">
         <label>Thu thêm (nếu có)</label>
