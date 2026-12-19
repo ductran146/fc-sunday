@@ -392,7 +392,7 @@
                 const totalColor   = d.total   > 0 ? 'color:var(--color-accent-light)' : 'color:var(--color-success)';
                 return `<tr class="fade-in member-tr" data-id="${m.id}" tabindex="0" style="height:40px" aria-label="Xem chi tiết ${m.name}">
                   <td style="color:var(--text-muted);font-size:13px">${i + 1}</td>
-                  <td style="font-weight:700;color:var(--text-primary)"><span class="member-name-cell"><span class="member-av member-av--sm" aria-hidden="true">${window.fcAvatarInner(m)}</span><span class="member-name-cell__t">${m.name}</span></span></td>
+                  <td style="font-weight:700;color:var(--text-primary)"><span class="mtbl-name"><span class="member-av member-av--sm" aria-hidden="true">${window.fcAvatarInner(m)}</span><span class="mtbl-name__t">${m.name}</span></span></td>
                   <td style="text-align:left">${STATUS_BADGE[m.status] || ''}</td>
                   <td style="text-align:center;font-weight:600;color:var(--text-secondary)">${d.soTran}</td>
                   <td style="text-align:right;font-weight:700;${noThangColor}">${d.noThang > 0 ? fmt(d.noThang) : '✓'}</td>
