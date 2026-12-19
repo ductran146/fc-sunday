@@ -594,7 +594,7 @@
     const pc = pctOf(r);
     const { cur: curAll, best } = computeStreaks(_standingsMatches);
     const cur = curAll[r.id];
-    const streak = cur ? `${cur.type === 'W' ? 'Thắng' : 'Thua'} ${cur.n} trận liền` : '—';
+    const streak = cur ? `${cur.type === 'W' ? 'Thắng' : 'Thua'} ${cur.n} trận liền` : '--';
     // Chuỗi dài nhất (cùng cách tính với tab Xếp hạng & phong độ)
     const dm = d => { const p = (d || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}` : d; };
     // Chuỗi chưa bị cắt: "bắt đầu → nay" (chấm màu), giống phần chuỗi ở tab Xếp hạng & phong độ
@@ -602,7 +602,7 @@
       const live = b && cur && cur.type === type && cur.start === b.start;
       const range = !b ? 'Chưa có' : live ? `${dm(b.start)} → <span class="streak-live streak-live--${type}" title="Chuỗi đang tiếp diễn">nay</span>`
         : b.n > 1 ? `${dm(b.start)} → ${dm(b.end)}` : dm(b.start);
-      return `<div class="ms-kpi ms-kpi--col"><div class="ms-kpi__row"><span>${lbl}</span><b class="${b ? cls : ''}">${b ? b.n : '—'}</b></div><small class="streak-range">${range}</small></div>`;
+      return `<div class="ms-kpi ms-kpi--col"><div class="ms-kpi__row"><span>${lbl}</span><b class="${b ? cls : ''}">${b ? b.n : '--'}</b></div><small class="streak-range">${range}</small></div>`;
     };
     document.getElementById('ms-title').textContent = r.m.name;
     document.getElementById('ms-desc').textContent = `Hạng ${r.rank} · ${_scope === 'all' ? 'Tất cả các năm' : 'Năm ' + _year}`;

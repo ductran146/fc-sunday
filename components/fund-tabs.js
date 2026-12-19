@@ -1,7 +1,8 @@
 // Hai quỹ dùng chung một tài liệu khi đổi tab. Chỉ thay nội dung và controller.
 (() => {
+  // Quỹ tháng và Quỹ bia (2 mục riêng trên thanh dưới; không còn thanh tab trong trang)
   const links = [...document.querySelectorAll('.fund-tab')];
-  const routes = new Map(links.map(link => [link.pathname, link.pathname.split('/').pop().replace('.html', '')]));
+  const routes = new Map(['thu-thang', 'thu-phat'].map(k => [new URL(`${k}.html`, location.href).pathname, k]));
   let active = document.body.dataset.active;
   let controller;
   let navigation = 0;
@@ -56,7 +57,6 @@
     }
 
     if (push) history.pushState(null, '', url);
-    const direction = key === 'thu-phat' ? 'right' : 'left';
     controller.abort();
     window.DatePicker?.close();
     const deleteModal = document.getElementById('delete-confirm-modal');
@@ -80,19 +80,18 @@
       if (selected) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
+    // Thanh dưới / menu bên: Quỹ tháng và Quỹ bia là 2 mục riêng → đổi mục sáng theo trang
+    document.querySelectorAll('.bottom-nav-item[data-nav], .sidebar-nav-item[data-nav]').forEach(item => {
+      item.classList.toggle('active', item.dataset.nav.split(/\s+/).includes(key));
+    });
 
     mountPanel(key);
     if (document.body.classList.contains('components-ready')) window.onComponentsReady?.();
     const data = window._getS?.();
     if (data) window._onDataReady?.(data);
 
+    // Đổi nội dung tức thì như khi chuyển các trang khác (không trượt ngang)
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      page.animate(
-        [{ translate: direction === 'right' ? '100vw' : '-100vw' }, { translate: '0' }],
-        { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' }
-      );
-    }
   }
 
   links.forEach(link => {
@@ -103,8 +102,17 @@
     });
   });
   window._switchFundTab = href => switchTab(new URL(href), true);
+  // Bấm mục Quỹ tháng / Quỹ bia trên thanh dưới hoặc menu bên: chuyển trong trang như bấm tab
+  document.addEventListener('click', event => {
+    const a = event.target.closest?.('a.bottom-nav-item, a.sidebar-nav-item');
+    if (!a || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(a.href);
+    if (!routes.has(url.pathname)) return;
+    event.preventDefault();
+    if (routes.get(url.pathname) !== active) switchTab(url, true);
+  });
   window.addEventListener('popstate', () => switchTab(new URL(location.href), false));
 
-  const adjacent = links.find(link => routes.get(link.pathname) !== active);
-  if (adjacent) loadPanel(new URL(adjacent.href)).catch(() => {});
+  const adjacentPath = [...routes.keys()].find(p => routes.get(p) !== active);
+  if (adjacentPath) loadPanel(new URL(adjacentPath, location.href)).catch(() => {});
 })();

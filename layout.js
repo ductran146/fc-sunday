@@ -4,7 +4,7 @@
 
 function buildShell(pageKey, pageTitle, pageContent) {
   const navItems = [
-    { key:'dashboard', icon:'📊', label:'Tổng quan',        href:'index.html',      badgeId:'sbg-da' },
+    { key:'dashboard', icon:'📊', label:'Home',        href:'index.html',      badgeId:'sbg-da' },
     { key:'thu-thang', icon:'💰', label:'Thu hàng tháng',   href:'thu-thang.html',  badgeId:'sbg-tt' },
     { key:'thu-phat',  icon:'🟥', label:'Thu phạt đội thua',href:'thu-phat.html',   badgeId:'sbg-tp' },
     { key:'chi-tieu',  icon:'📋', label:'Chi tiêu',         href:'chi-tieu.html',   badgeId:'sbg-ct' },

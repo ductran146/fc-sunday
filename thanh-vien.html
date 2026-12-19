@@ -109,6 +109,17 @@
 </div>
 
 <!-- Add member modal -->
+<!-- Chi tiết thành viên: bấm vào thẻ (điện thoại) hoặc dòng (desktop) -->
+<div class="sheet-backdrop" id="member-info" style="display:none" role="dialog" aria-modal="true" aria-labelledby="mi-name" onclick="if(event.target===this)closeMemberInfo()">
+  <div class="sheet fade-in mi-sheet">
+    <div class="mi-head">
+      <span class="mi-avatar" id="mi-avatar" aria-hidden="true"></span>
+      <div class="mi-head__text"><h2 class="dlg-head__title" id="mi-name">Thành viên</h2><div id="mi-status"></div></div>
+      <button class="btn btn-close" type="button" aria-label="Đóng" onclick="closeMemberInfo()"><svg class="btn-close__ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="mi-body"></div>
+  </div>
+</div>
 <div class="sheet-backdrop" id="add-member-modal" style="display:none">
   <div class="sheet fade-in">
     <div class="modal-handle"></div>
@@ -124,6 +135,19 @@
       <div class="field">
         <label>Số điện thoại</label>
         <input type="tel" class="input" id="member-phone" placeholder="Nhập số điện thoại">
+      </div>
+      <div class="field">
+        <label for="member-birthday-btn">Sinh nhật</label>
+        <input type="hidden" id="member-birthday">
+        <div class="bday-wrap">
+          <button type="button" class="input bday-field is-empty" id="member-birthday-btn" onclick="openBdayPicker()" aria-haspopup="dialog">
+            <span id="member-birthday-display">Chọn ngày và tháng</span>
+            <iconify-icon icon="solar:calendar-linear" aria-hidden="true"></iconify-icon>
+          </button>
+          <button type="button" class="bday-x" id="member-birthday-clear" aria-label="Xoá sinh nhật" onclick="setBdayValue('')">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
       </div>
       <div class="field">
         <label>Trạng thái</label>
@@ -153,6 +177,25 @@
           Lưu
         </button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chọn ngày sinh nhật: bottom sheet 2 cột cuộn Ngày | Tháng, không có năm -->
+<div class="sheet-backdrop" id="bday-picker" style="display:none" role="dialog" aria-modal="true" aria-labelledby="bday-title">
+  <div class="sheet bday-sheet">
+    <div class="dlg-head">
+      <div class="dlg-head__text"><h2 class="dlg-head__title" id="bday-title">Chọn ngày sinh nhật</h2></div>
+      <button class="btn btn-close" type="button" aria-label="Đóng" onclick="closeBdayPicker()"><svg class="btn-close__ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="bday-wheels">
+      <div class="bday-band" aria-hidden="true"></div>
+      <div class="bday-col" id="bday-col-d" tabindex="0" role="listbox" aria-label="Ngày"></div>
+      <div class="bday-col" id="bday-col-m" tabindex="0" role="listbox" aria-label="Tháng"></div>
+    </div>
+    <div class="action-row bday-actions">
+      <button class="btn btn-cancel btn-surface action-row__cancel" type="button" onclick="closeBdayPicker()">Huỷ</button>
+      <button class="btn btn-primary action-row__primary" id="bday-done" type="button">Xong</button>
     </div>
   </div>
 </div>
@@ -333,7 +376,7 @@
                 const noThangColor = d.noThang > 0 ? 'color:var(--color-accent-light)' : 'color:var(--color-success)';
                 const noBiaColor   = d.noBia   > 0 ? 'color:var(--color-accent-light)' : 'color:var(--color-success)';
                 const totalColor   = d.total   > 0 ? 'color:var(--color-accent-light)' : 'color:var(--color-success)';
-                return `<tr class="fade-in" style="cursor:default;height:40px">
+                return `<tr class="fade-in member-tr" data-id="${m.id}" tabindex="0" style="height:40px" aria-label="Xem chi tiết ${m.name}">
                   <td style="color:var(--text-muted);font-size:13px">${i + 1}</td>
                   <td style="font-weight:700;color:var(--text-primary)">${m.name}</td>
                   <td style="text-align:left">${STATUS_BADGE[m.status] || ''}</td>
@@ -369,7 +412,7 @@
         const beerDebtClass = d.noBia > 0 ? 'is-debt' : 'is-clear';
         const totalDebtClass = d.total > 0 ? 'is-debt' : 'is-clear';
 
-        return `<div class="member-swipe-row fade-in">
+        return `<div class="member-swipe-row fade-in" data-id="${m.id}">
           <div class="member-swipe-actions">
             <button class="member-swipe-action member-swipe-action--edit" type="button" onclick="event.stopPropagation(); editMember(${m.id}); closeMemberSwipeRows();" title="Sửa thông tin" aria-label="Sửa thông tin">
               <iconify-icon icon="solar:pen-2-linear"></iconify-icon>
@@ -441,6 +484,75 @@
     requestAnimationFrame(() => backdrop.classList.add('is-visible'));
   }
 
+  // ── Chi tiết thành viên ─────────────────────────────────────
+  const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function memberMatchStats(S, id, year) {
+    const F = window._fcFinance;
+    let w = 0, d = 0, l = 0;
+    F.arr(S.matches).filter(m => m && F.matchYear(m) === year).forEach(m => {
+      const W = F.winnerIds(m), L = F.arr(m.losers).map(x => Number(x.memberId)), P = F.arr(m.players).map(Number);
+      const draw = m.result === 'draw' || (!W.length && !L.length);
+      if (draw) { if (P.includes(Number(id))) d++; return; }
+      if (!W.length) return;   // trận cũ chỉ ghi đội thua (trước 07/08/2026) → không đủ dữ liệu, giống bảng điểm Thống kê
+      if (W.includes(Number(id))) w++; else if (L.includes(Number(id))) l++;
+    });
+    const p = w + d + l;
+    return { p, w, d, l, pts: w * 3 + d, pw: p ? Math.round(w / p * 100) : 0 };
+  }
+  window.openMemberInfo = function(id) {
+    if (!_S) return;
+    const m = (_S.members || []).find(x => x.id == id); if (!m) return;
+    const F = window._fcFinance, isAdmin = window._isLoggedIn?.();
+    const debt = F.memberDebt(_S, m.id, _year);
+    const st = memberMatchStats(_S, m.id, _year);
+    const fmtVnd = n => new Intl.NumberFormat('vi-VN').format(n);
+    let bday = '--';
+    const bp = parseBday(m.birthday);
+    if (bp) bday = fmtBday(bp);
+    const phone = m.phone ? `<a class="mi-link" href="tel:${escH(m.phone.replace(/\s+/g, ''))}">${escH(m.phone)}</a>` : '--';
+    const months = debt.months.map(o => `<span class="mi-chip">${F.monthLabel(o, _year)}</span>`).join('');
+    document.getElementById('mi-avatar').textContent = window.fcInitials ? window.fcInitials(m.name) : (m.name || '?').slice(0, 1);
+    document.getElementById('mi-name').textContent = m.name;
+    document.getElementById('mi-status').innerHTML = STATUS_BADGE[m.status] || '';
+    document.getElementById('mi-body').innerHTML = `
+      <div class="mi-sec">
+        <div class="mi-row"><span>Số điện thoại</span><b>${phone}</b></div>
+        <div class="mi-row"><span>Sinh nhật</span><b>${bday}</b></div>
+        ${m.note ? `<div class="mi-row mi-row--note"><span>Ghi chú</span><b>${escH(m.note)}</b></div>` : ''}
+      </div>
+      <div class="mi-title">Công nợ</div>
+      <div class="mi-sec">
+        <div class="mi-row"><span>Nợ quỹ tháng</span><b class="${debt.noThang ? 'is-debt' : 'is-clear'}">${debt.noThang ? fmtVnd(debt.noThang) : 'Đã đủ'}</b></div>
+        ${months ? `<div class="mi-chips">${months}</div>` : ''}
+        <div class="mi-row"><span>Nợ quỹ bia${debt.matches.length ? ` · ${debt.matches.length} trận` : ''}</span><b class="${debt.noBia ? 'is-debt' : 'is-clear'}">${debt.noBia ? fmtVnd(debt.noBia) : 'Đã đủ'}</b></div>
+        <div class="mi-row mi-row--total"><span>Tổng nợ</span><b class="${debt.total ? 'is-debt' : 'is-clear'}">${debt.total ? fmtVnd(debt.total) : 'Không nợ'}</b></div>
+      </div>
+      <div class="mi-title">Thi đấu năm ${_year}</div>
+      <p class="mi-note">Tính như bảng điểm ở Thống kê: trận có ghi đội thắng và trận hoà có ghi người đá.</p>
+      <div class="mi-stats">
+        <div><b>${st.p}</b><span>Trận</span></div>
+        <div class="w"><b>${st.w}</b><span>Thắng</span></div>
+        <div class="d"><b>${st.d}</b><span>Hoà</span></div>
+        <div class="l"><b>${st.l}</b><span>Thua</span></div>
+        <div><b>${st.p ? st.pw + '%' : '--'}</b><span>% thắng</span></div>
+        <div class="pts"><b>${st.pts}</b><span>Điểm</span></div>
+      </div>
+      ${isAdmin ? `<div class="action-row mi-actions">
+        <button class="btn btn-cancel btn-surface action-row__cancel" type="button" onclick="closeMemberInfo(); editMember(${m.id})">Sửa</button>
+        <button class="btn btn-primary action-row__primary" type="button" onclick="closeMemberInfo(); payMember(${m.id})"${debt.total ? '' : ' disabled'}>Thanh toán</button>
+      </div>` : ''}`;
+    document.getElementById('member-info').style.display = 'flex';
+  };
+  window.closeMemberInfo = function() { document.getElementById('member-info').style.display = 'none'; };
+  // Desktop: bấm dòng bảng (trừ các nút trong dòng) → chi tiết
+  document.getElementById('member-list')?.addEventListener('click', e => {
+    if (e.target.closest('button, a')) return;
+    const tr = e.target.closest('tr.member-tr'); if (tr) openMemberInfo(tr.dataset.id);
+  });
+  document.getElementById('member-list')?.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('tr.member-tr')) { e.preventDefault(); openMemberInfo(e.target.dataset.id); }
+  });
+
   window.payMember = function(id) {
     if (!window._isLoggedIn?.()) {
       showAppNotice('Vui lòng đăng nhập trước khi thanh toán', 'Cần đăng nhập');
@@ -490,8 +602,18 @@
       let lockedAxis = null;
       let pointerId = null;
 
+      // Chạm thẻ: đang mở nút Sửa/Thanh toán thì đóng lại; còn không thì mở chi tiết thành viên
+      card.addEventListener('click', () => {
+        if (row.dataset.dragged === '1') { row.dataset.dragged = ''; return; }
+        // lúc bắt đầu chạm thẻ đang mở nút → lần chạm này chỉ để đóng (thẻ đã đóng khi nhấc tay)
+        if (row.dataset.wasOpen === '1' || row.classList.contains('is-open')) { row.dataset.wasOpen = ''; closeRow(); return; }
+        window.openMemberInfo?.(row.dataset.id);
+      });
+
       const beginDrag = (clientX, clientY, id) => {
         const maxSwipe = getMaxSwipe();
+        row.dataset.dragged = '';
+        row.dataset.wasOpen = row.classList.contains('is-open') ? '1' : '';
         startX = clientX;
         startY = clientY;
         baseX = row.classList.contains('is-open') ? -maxSwipe : 0;
@@ -510,6 +632,7 @@
         if (!lockedAxis) {
           if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
           lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+          row.dataset.dragged = '1';   // đã kéo/cuộn → lần "click" sau đó không mở chi tiết
         }
 
         if (lockedAxis !== 'x') return;
@@ -608,11 +731,93 @@
     document.getElementById('btn-delete-member').style.display = 'flex';
     document.getElementById('member-name').value   = m.name || '';
     document.getElementById('member-phone').value  = m.phone || '';
+    setBdayValue(normBday(m.birthday));
     document.getElementById('member-status').value = m.status || 'active';
     document.getElementById('member-note').value   = m.note || '';
     document.getElementById('member-edit-id').value = m.id;
     document.getElementById('add-member-modal').style.display = 'flex';
   };
+
+  // ── Ngày sinh: chỉ lưu ngày + tháng dạng 'MM-DD' (đọc được cả dạng cũ 'YYYY-MM-DD') ──
+  const BDAY_DIM = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function parseBday(v) {
+    const mt = /(\d{1,2})-(\d{1,2})$/.exec(v || '');
+    if (!mt) return null;
+    const m = +mt[1], d = +mt[2];
+    return m >= 1 && m <= 12 && d >= 1 && d <= BDAY_DIM[m - 1] ? { m, d } : null;
+  }
+  const fmtBday = p => `${String(p.d).padStart(2, '0')}/${String(p.m).padStart(2, '0')}`;   // dd/mm
+  const normBday = v => { const p = parseBday(v); return p ? `${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}` : ''; };
+  function setBdayValue(v) {
+    const p = parseBday(v);
+    document.getElementById('member-birthday').value = p ? normBday(v) : '';
+    const btn = document.getElementById('member-birthday-btn');
+    btn.classList.toggle('is-empty', !p);
+    document.getElementById('member-birthday-display').textContent = p ? fmtBday(p) : 'Chọn ngày và tháng';
+  }
+  window.setBdayValue = setBdayValue;
+  // Bottom sheet 2 cột cuộn (scroll-snap). Hàng ở giữa (dải xám) là giá trị đang chọn.
+  const BD_ROW = 56;
+  const bdCols = () => ({ d: document.getElementById('bday-col-d'), m: document.getElementById('bday-col-m') });
+  const bdIdx = col => Math.max(0, Math.min(col.children.length - 1, Math.round(col.scrollTop / BD_ROW)));
+  const bdMonth = () => bdIdx(bdCols().m) + 1;
+  function bdPaint(col) {   // hàng giữa đậm, xa dần thì mờ dần
+    const mid = col.scrollTop / BD_ROW, dim = col.id === 'bday-col-d' ? BDAY_DIM[bdMonth() - 1] : 99;
+    [...col.children].forEach((el, i) => {
+      const dist = Math.abs(i - mid);
+      el.classList.toggle('on', dist < .5);
+      el.classList.toggle('off', i + 1 > dim);
+      el.style.opacity = Math.max(.18, 1 - dist * .32);
+      el.setAttribute('aria-selected', dist < .5);
+    });
+  }
+  function bdSettle(col) {  // dừng cuộn: ngày vượt quá số ngày của tháng → lùi về ngày cuối tháng
+    const { d } = bdCols(), dim = BDAY_DIM[bdMonth() - 1];
+    if (bdIdx(d) + 1 > dim) d.scrollTo({ top: (dim - 1) * BD_ROW, behavior: 'smooth' });
+    bdPaint(d); if (col !== d) bdPaint(col);
+  }
+  window.openBdayPicker = function () {
+    const p = parseBday(document.getElementById('member-birthday').value), t = new Date();
+    const m = p ? p.m : t.getMonth() + 1, d = p ? p.d : t.getDate();
+    const box = document.getElementById('bday-picker'), { d: cd, m: cm } = bdCols();
+    // Phủ khít sheet "Sửa thành viên" bên dưới (cùng cao) → không lộ 2 lớp chồng nhau
+    const base = document.querySelector('#add-member-modal .sheet'), sheet = box.querySelector('.bday-sheet');
+    const stacked = !!base && base.offsetHeight > 0;
+    box.classList.toggle('is-stacked', stacked);
+    sheet.style.height = stacked ? base.offsetHeight + 'px' : '';
+    box.style.display = 'flex';
+    cd.scrollTop = (d - 1) * BD_ROW; cm.scrollTop = (m - 1) * BD_ROW;
+    bdPaint(cd); bdPaint(cm);
+    cd.focus({ preventScroll: true });
+  };
+  window.closeBdayPicker = function () { document.getElementById('bday-picker').style.display = 'none'; };
+  (function initBdayPicker() {
+    const box = document.getElementById('bday-picker'), { d: cd, m: cm } = bdCols();
+    cd.innerHTML = Array.from({ length: 31 }, (_, i) => `<div role="option"><span class="bd-lb">Ngày</span><b>${i + 1}</b></div>`).join('');
+    cm.innerHTML = Array.from({ length: 12 }, (_, i) => `<div role="option"><span class="bd-lb">Tháng</span><b>${i + 1}</b></div>`).join('');
+    [cd, cm].forEach(col => {
+      let raf = 0, timer = 0;
+      col.addEventListener('scroll', () => {
+        cancelAnimationFrame(raf); raf = requestAnimationFrame(() => bdPaint(col));
+        clearTimeout(timer); timer = setTimeout(() => bdSettle(col), 140);
+      }, { passive: true });
+      col.addEventListener('click', e => {   // chạm vào một hàng → cuộn hàng đó vào giữa
+        const row = e.target.closest('[role="option"]'); if (!row) return;
+        col.scrollTo({ top: [...col.children].indexOf(row) * BD_ROW, behavior: 'smooth' });
+      });
+      col.addEventListener('keydown', e => {
+        const k = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!k) return;
+        e.preventDefault(); col.scrollTo({ top: (bdIdx(col) + k) * BD_ROW, behavior: 'smooth' });
+      });
+    });
+    box.addEventListener('click', e => { if (e.target === box) closeBdayPicker(); });
+    document.getElementById('bday-done').addEventListener('click', () => {
+      const m = bdIdx(cm) + 1, d = Math.min(bdIdx(cd) + 1, BDAY_DIM[m - 1]);
+      setBdayValue(`${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+      closeBdayPicker();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.style.display === 'flex') closeBdayPicker(); });
+  })();
 
   function openAddMember() {
     if (!window._isLoggedIn?.()) {
@@ -623,6 +828,7 @@
     document.getElementById('btn-delete-member').style.display = 'none';
     document.getElementById('member-name').value   = '';
     document.getElementById('member-phone').value  = '';
+    setBdayValue('');
     document.getElementById('member-status').value = 'active';
     document.getElementById('member-note').value   = '';
     document.getElementById('member-edit-id').value = '';
@@ -701,6 +907,7 @@
       if (!_S || !window._isLoggedIn?.()) return;
       const name   = document.getElementById('member-name').value.trim();
       const phone  = document.getElementById('member-phone').value.trim();
+      const birthday = normBday(document.getElementById('member-birthday').value);   // 'MM-DD' hoặc rỗng
       const status = document.getElementById('member-status').value;
       const note   = document.getElementById('member-note').value.trim();
       const editId = document.getElementById('member-edit-id').value;
@@ -711,6 +918,7 @@
         if (m) {
           const prevStatus = m.status;
           m.name = name; m.phone = phone; m.status = status; m.note = note;
+          if (birthday) m.birthday = birthday; else delete m.birthday;
 
           // Khi chuyển sang "đã nghỉ" → xử lý nợ
           if (status === 'left' && prevStatus !== 'left') {
@@ -736,7 +944,7 @@
         }
       } else {
         const newId = _S.nextMid || (_S.members.length + 1);
-        _S.members.push({ id: newId, name, phone, status, note });
+        _S.members.push({ id: newId, name, phone, status, note, ...(birthday ? { birthday } : {}) });
         _S.nextMid = newId + 1;
       }
       window._saveS?.(_S);
@@ -890,7 +1098,7 @@
 
     if (noBia > 0) {
       const matchLines = unpaidMatches.map(m => {
-        const d = m.date ? m.date.split('-').reverse().join('/') : '—';
+        const d = m.date ? m.date.split('-').reverse().join('/') : '--';
         return `<div style="font-size:12px;color:var(--text-secondary)">· Trận ${d}: 1 lần × ${fmt(FINE)}</div>`;
       }).join('');
       bodyHTML += `

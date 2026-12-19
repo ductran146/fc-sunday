@@ -156,6 +156,7 @@
     if (!_authResolved) {
       await Promise.race([_authPromise, new Promise(r => setTimeout(r, 10000))]);
     }
+    console.info('[FC Sunday] Lưu: đăng nhập =', _user?.email || 'KHÔNG', '| kết nối Firebase =', !!_db);
     if (!_user) {
       alert('Phiên đăng nhập đã hết hạn nên thay đổi chưa được lưu. Vui lòng đăng nhập lại.');
       refreshData();
@@ -192,10 +193,18 @@
     if (_db && _user) {
       try {
         await _db.ref('/').set(_S);
+        console.info('[FC Sunday] Đã ghi lên Firebase lúc', new Date().toLocaleTimeString());
         updateSyncBadge('firebase');
       } catch (e) {
-        console.warn('[FC Sunday] Firebase write failed:', e.message);
+        // Trước đây chỉ ghi console → trên máy tưởng đã lưu, tải lại thì mất.
+        // Giờ báo rõ lỗi và tải lại dữ liệu thật từ máy chủ.
+        console.warn('[FC Sunday] Firebase write failed:', e.code || '', e.message);
         updateSyncBadge('local');
+        const denied = /permission/i.test(`${e.code || ''} ${e.message || ''}`);
+        alert(denied
+          ? `Máy chủ từ chối lưu thay đổi này nên dữ liệu chưa được lưu.\n\nMã lỗi: ${e.message}`
+          : `Chưa lưu được lên máy chủ: ${e.message}. Vui lòng thử lại.`);
+        refreshData();
       }
     }
   }

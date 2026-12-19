@@ -14,7 +14,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="theme-color" content="#0C0C0F">
-  <title>FC Sunday — Tổng quan</title>
+  <title>FC Sunday — Home</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <!-- Mở sẵn kết nối tới máy chủ đăng nhập và database của Firebase -->
@@ -78,7 +78,7 @@
   <!-- Main -->
   <div class="main-content">
     <!-- Header -->
-    <div data-component="header" data-title="Tổng quan"></div>
+    <div data-component="header" data-title="Home"></div>
 
     <!-- Page content -->
     <main class="page" id="page-content" style="opacity:0">
@@ -167,6 +167,17 @@
           <div class="kpi-card__value" id="kpi-thanh-vien">0</div>
           <div class="kpi-card__sub">Thành viên</div>
         </div>
+      </div>
+
+      <!-- Sinh nhật trong tháng -->
+      <div class="card" style="margin-bottom:24px" id="bday-card">
+        <div class="section-header" style="margin-bottom:16px">
+          <div class="ranking-heading">
+            <span class="ranking-heading__emoji" aria-hidden="true"><iconify-icon icon="fluent-emoji-flat:birthday-cake" style="font-size:36px"></iconify-icon></span>
+            <div><div class="section-overline">Thành viên</div><div class="section-title" style="font-size:16px" id="bday-month-title">Sinh nhật trong tháng</div></div>
+          </div>
+        </div>
+        <div class="bday-month-list" id="bday-month-list"></div>
       </div>
 
       <!-- Top quả tạ (thua nhiều nhất) -->
@@ -900,8 +911,39 @@
     _countRaf = _counts.size ? requestAnimationFrame(stepCounts) : 0;
   }
 
+  // ── Sinh nhật trong tháng (theo tháng hiện tại, không theo năm đang xem) ──
+  // birthday lưu 'MM-DD' (đọc được cả dạng cũ 'YYYY-MM-DD'); bỏ thành viên đã nghỉ
+  function renderBirthdays(S) {
+    const list = document.getElementById('bday-month-list');
+    if (!list) return;
+    const now = new Date(), mo = now.getMonth() + 1, today = now.getDate();
+    document.getElementById('bday-month-title').textContent = `Sinh nhật tháng ${mo}`;
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rows = (S.members || []).filter(m => m && m.status !== 'left').map(m => {
+      const mt = /(\d{1,2})-(\d{1,2})$/.exec(m.birthday || '');
+      return mt && +mt[1] === mo ? { m, d: +mt[2] } : null;
+    }).filter(Boolean).sort((a, b) => a.d - b.d || a.m.name.localeCompare(b.m.name, 'vi'));
+    if (!rows.length) {
+      list.innerHTML = `<div class="empty-state" style="padding:24px 0">
+        <div class="empty-state__desc">Tháng ${mo} chưa có ai sinh nhật</div>
+        <div class="bday-month-hint">Thêm sinh nhật ở trang Thành viên</div></div>`;
+      return;
+    }
+    const pad = n => String(n).padStart(2, '0');
+    list.innerHTML = rows.map(({ m, d }) => {
+      const st = d === today ? ['is-today', 'Hôm nay'] : d > today ? ['is-soon', `Còn ${d - today} ngày`] : ['is-past', 'Đã qua'];
+      const ini = window.fcInitials ? window.fcInitials(m.name) : (m.name || '?').slice(0, 1);
+      return `<div class="bday-month-item ${st[0]}">
+        <span class="bday-month-item__avatar" aria-hidden="true">${esc(ini)}</span>
+        <div class="bday-month-item__main"><div class="bday-month-item__name">${esc(m.name)}</div><div class="bday-month-item__date">${pad(d)}/${pad(mo)}</div></div>
+        <span class="bday-month-item__tag">${st[1]}</span>
+      </div>`;
+    }).join('');
+  }
+
   window._onDataReady = function(S) {
     renderOverview(S);
+    renderBirthdays(S);
     if (!_counted) { _counted = true; countUp(); }
   };
 </script>

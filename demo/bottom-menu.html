@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bottom menu 6 mục – các phương án</title>
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="stylesheet" href="../style.css">
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<style>
+  body { padding: 0 0 60px; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 20px 16px; }
+  .head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .head h1 { font-size: 22px; margin: 0; flex: 1; min-width: 240px; }
+  .theme-btn { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--bg-border); background: var(--bg-elevated); color: var(--text-secondary); font: 600 13px var(--font-sans); cursor: pointer; }
+  .lead { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 18px; max-width: 820px; }
+
+  /* Khối nghiên cứu */
+  .research { background: var(--bg-surface); border: 1px solid var(--bg-border); border-radius: 16px; padding: 16px 18px; margin-bottom: 22px; }
+  .research h2, .compare h2 { font-size: 16px; margin: 0 0 10px; }
+  .research ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
+  .research b { color: var(--text-primary); }
+  .src { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.7; }
+  .src a { color: var(--text-secondary); }
+
+  /* Lưới phương án */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 18px; }
+  .opt { background: var(--bg-surface); border: 1px solid var(--bg-border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .opt__top { display: flex; align-items: baseline; gap: 8px; }
+  .opt__key { width: 26px; height: 26px; border-radius: 8px; flex: none; display: grid; place-items: center; background: rgba(255,192,46,.14); color: var(--color-primary); font-weight: 800; font-size: 13px; }
+  .opt__name { font-size: 15px; font-weight: 700; }
+  .opt__tag { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag-now { background: rgba(160,160,174,.14); color: var(--text-muted); }
+  .tag-rec { background: rgba(46,204,113,.14); color: var(--color-success); }
+  .opt__desc { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+  .opt__pc { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); display: grid; gap: 4px; }
+  .opt__pc b { color: var(--color-success); } .opt__pc i { color: var(--color-accent-light); font-style: normal; font-weight: 700; }
+  .opt__meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--bg-border); color: var(--text-secondary); }
+  @media (max-width: 420px) {
+    .wrap { padding: 16px 0; } .head, .lead, .research, .compare { margin-left: 16px; margin-right: 16px; }
+    .grid { grid-template-columns: 1fr; } .opt { border-radius: 0; border-left: 0; border-right: 0; padding: 14px 0; } .opt > :not(.phone) { margin: 0 16px; }
+    .phone { width: 360px; }
+  }
+  .hint { font-size: 11.5px; color: var(--text-muted); text-align: center; margin-top: -4px; }
+
+  /* Khung điện thoại */
+  .phone { position: relative; width: 100%; max-width: 360px; height: 330px; margin: 0 auto; border-radius: 28px; overflow: hidden; background: var(--bg-base); border: 1px solid var(--bg-border); isolation: isolate; }
+  .screen { position: absolute; inset: 0; overflow-y: auto; padding: 16px 14px 110px; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .mk-over { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+  .mk-title { font-size: 20px; font-weight: 800; margin: 2px 0 12px; }
+  .mk { height: 56px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--bg-border); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  .mk::before { content: ''; width: 30px; height: 30px; border-radius: 50%; background: var(--bg-elevated); }
+  .mk::after { content: ''; height: 10px; border-radius: 5px; background: var(--bg-elevated); flex: 0 1 50%; }
+
+  /* Thanh dùng chung */
+  .bm { position: absolute; left: 0; right: 0; bottom: 0; display: flex; z-index: 5; }
+  .bm button { flex: 1 1 0; min-width: 0; background: none; border: 0; padding: 0; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 10px/13px var(--font-sans); letter-spacing: .02em; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; z-index: 1; }
+  .bm button iconify-icon { font-size: 24px; display: block; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+  .bm button.on { color: var(--color-primary); }
+  .bm .lb { white-space: nowrap; }
+  .bm .bd { position: absolute; top: 9px; left: calc(50% + 5px); min-width: 16px; height: 16px; border-radius: 8px; padding: 0 4px; background: var(--color-accent); color: #fff; font-size: 9px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
+
+  /* A — Cung tròn nổi (hiện tại) */
+  .bm-a { left: 12px; right: 12px; bottom: 10px; height: 58px; padding: 0 6px; }
+  .bm-a svg { position: absolute; left: 0; top: -20px; width: 100%; height: calc(100% + 20px); overflow: visible; pointer-events: none; filter: drop-shadow(0 6px 16px rgba(0,0,0,.5)); }
+  .bm-a .fill { fill: var(--bg-surface); }
+  .bm-a .line { fill: none; stroke-width: 1; }
+  .bm-a .lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bm-a .on { justify-content: flex-end; padding-bottom: 7px; gap: 2px; }
+  .bm-a .on iconify-icon { transform: translate(var(--dx, 0px), -10px); }
+  .bm-a .on .lb { position: static; width: auto; height: auto; clip: auto; overflow: visible; transform: translateX(var(--dx, 0px)); }
+  .bm-a .on .bd { top: -6px; }
+
+  /* B — Material 3: viên chỉ báo + đủ nhãn */
+  .bm-b { height: 72px; background: var(--bg-elevated); border-top: 1px solid var(--bg-border); padding: 0 4px; }
+  .bm-b button { gap: 4px; font-size: 10px; letter-spacing: 0; }
+  .bm-b .ind { width: 48px; height: 30px; border-radius: 15px; display: grid; place-items: center; transition: background .2s; }
+  .bm-b .on .ind { background: rgba(255,192,46,.16); }
+  .bm-b .on .lb { font-weight: 800; }
+  .bm-b .bd { top: 6px; left: calc(50% + 8px); }
+
+  /* C — Viên nang co giãn: mục active nở ra kèm nhãn */
+  .bm-c { left: 8px; right: 8px; bottom: 10px; height: 58px; padding: 6px; border-radius: 29px; background: var(--bg-elevated); border: 1px solid var(--bg-border); box-shadow: 0 8px 24px rgba(0,0,0,.45); gap: 2px; }
+  .bm-c button { flex-direction: row; gap: 0; border-radius: 23px; transition: flex-grow .3s cubic-bezier(.3,1.2,.5,1), background .2s, gap .3s; font-size: 11.5px; }
+  .bm-c .lb { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .3s, opacity .2s; }
+  .bm-c .on { flex-grow: 2.4; gap: 6px; background: rgba(255,192,46,.15); }
+  .bm-c .on .lb { max-width: 80px; opacity: 1; }
+  .bm-c .bd { top: 2px; left: calc(50% + 4px); }
+  .bm-c .on .bd { left: 18px; }
+
+  /* D — Chỉ icon + chấm dưới, nhấn giữ hiện tên */
+  .bm-d { height: 62px; background: var(--bg-surface); border-top: 1px solid var(--bg-border); }
+  .bm-d .lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bm-d button::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--color-primary); transform: scale(0); transition: transform .2s; }
+  .bm-d .on::after { transform: scale(1); }
+  .bm-d .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--text-primary); color: var(--bg-base); font: 700 11px var(--font-sans); padding: 5px 8px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
+
+  /* E — Gộp 2 quỹ thành 1 mục (5 mục) + menu chọn quỹ */
+  .bm-e { height: 64px; background: var(--bg-surface); border-top: 1px solid var(--bg-border); }
+  .bm-e button { font-size: 10.5px; }
+  .bm-e .on::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 32px; height: 2px; border-radius: 0 0 2px 2px; background: var(--color-primary); }
+    .pop { position: absolute; z-index: 6; bottom: 72px; background: var(--bg-elevated); border: 1px solid var(--bg-border); border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.5); display: grid; gap: 2px; min-width: 150px; transform-origin: 50% 100%; animation: pop .18s ease-out; }
+  .pop button { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text-secondary); font: 600 13px var(--font-sans); cursor: pointer; }
+  .pop button.on { background: rgba(255,192,46,.12); color: var(--color-primary); }
+  .pop iconify-icon { font-size: 20px; }
+  @keyframes pop { from { opacity: 0; transform: scale(.9) translateY(6px); } }
+
+  /* F — 4 mục + Thêm (sheet) */
+  .bm-f { height: 64px; background: var(--bg-surface); border-top: 1px solid var(--bg-border); }
+  .bm-f button { font-size: 10.5px; }
+  .bm-f .on::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 32px; height: 2px; border-radius: 0 0 2px 2px; background: var(--color-primary); }
+  .shade { position: absolute; inset: 0; z-index: 7; background: rgba(0,0,0,.5); animation: fade .2s; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--bg-elevated); border-radius: 20px 20px 0 0; padding: 8px 12px 16px; animation: up .25s cubic-bezier(.3,1,.5,1); }
+  .sheet::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--bg-stroke); margin: 0 auto 10px; }
+  .sheet button { width: 100%; display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: var(--text-primary); font: 600 14px var(--font-sans); cursor: pointer; }
+  .sheet button.on { color: var(--color-primary); background: rgba(255,192,46,.1); }
+  .sheet iconify-icon { font-size: 22px; }
+  @keyframes fade { from { opacity: 0; } } @keyframes up { from { transform: translateY(100%); } }
+
+  /* G — Kính mờ nổi, thu nhỏ khi cuộn */
+  .bm-g { left: 10px; right: 10px; bottom: 10px; height: 62px; padding: 5px; border-radius: 31px; background: rgba(28,28,34,.62); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: right .35s cubic-bezier(.3,1.1,.5,1); overflow: hidden; }
+  .bm-g button { border-radius: 26px; font-size: 9.5px; gap: 2px; transition: background .2s, opacity .2s; }
+  .bm-g .on { background: rgba(255,255,255,.09); }
+  .bm-g .bd { top: 4px; }
+  .bm-g.mini { right: calc(100% - 72px); }
+  .bm-g.mini button:not(.on) { flex: 0 0 0; opacity: 0; pointer-events: none; }
+  .bm-g.mini .on { background: none; }
+  [data-theme="light"] .bm-g { background: rgba(255,255,255,.6); border-color: rgba(0,0,0,.08); box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  [data-theme="light"] .bm-g .on { background: rgba(0,0,0,.06); }
+  .scroll-hint { font-size: 11px; color: var(--text-muted); text-align: center; margin: 4px 0 10px; }
+
+  /* Bảng so sánh */
+  .compare { margin-top: 26px; background: var(--bg-surface); border: 1px solid var(--bg-border); border-radius: 16px; padding: 16px 18px; overflow-x: auto; }
+  .compare table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+  .compare th, .compare td { text-align: left; padding: 9px 10px; border-top: 1px solid var(--bg-border); vertical-align: top; }
+  .compare th { color: var(--text-muted); font-weight: 700; font-size: 12px; border-top: 0; }
+  .compare td:first-child { font-weight: 700; white-space: nowrap; }
+  .ok { color: var(--color-success); } .mid { color: var(--color-warning); } .bad { color: var(--color-accent-light); }
+  .rec { margin-top: 14px; font-size: 13.5px; line-height: 1.65; color: var(--text-secondary); }
+  .rec b { color: var(--text-primary); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Bottom menu 6 mục – các phương án</h1>
+    <button class="theme-btn" id="theme-btn" type="button">Đổi theme sáng/tối</button>
+  </div>
+  <p class="lead">7 phương án cho thanh menu dưới của FC Sunday (Tổng quan, Quỹ tháng, Quỹ bia, Chi tiêu, Thống kê, Thành viên), dựng bằng màu, font và icon thật của app. Bấm vào icon trong từng khung để thử chuyển mục. Khung rộng 360px, bằng điện thoại Android nhỏ phổ biến.</p>
+
+  <section class="research">
+    <h2>Tóm tắt nghiên cứu</h2>
+    <ul>
+      <li><b>Số mục:</b> Material 3 khuyên thanh điều hướng dưới có 3–5 mục. Hơn 5 mục thì dùng navigation drawer/rail. iOS truyền thống dùng tab "More" khi iPhone cần hơn 5 tab. App thật vẫn có 6 tab (Mobbin dẫn Sephora, Duolingo) nên 6 làm được, chỉ là không được khuyên dùng.</li>
+      <li><b>Vùng chạm:</b> Apple tối thiểu 44pt, Material 48dp. Ở 360px: 6 mục full-width ≈ 60px/mục; thanh nổi cách lề 12px ≈ 54px/mục – vẫn đạt. Rủi ro lớn hơn là chữ nhãn bị chật chứ không phải vùng chạm.</li>
+      <li><b>Nhãn:</b> Material khuyên luôn đi kèm nhãn, nhất là khi icon không tự giải thích được. Icon "Quỹ tháng" (ví) và "Chi tiêu" (tiền) dễ nhầm nhau nếu không có chữ. Thanh chỉ icon nên ít nhất hiện nhãn ở mục active. Không nên trộn mục có nhãn và mục không nhãn cố định.</li>
+      <li><b>Chỉ báo mục active:</b> Material 3 dùng viên nang (pill) sau icon + icon đậm. iOS 26 (Liquid Glass) dùng thanh nổi dạng viên nang trên nền kính mờ, tự thu nhỏ khi cuộn xuống để nhường chỗ cho nội dung và nở lại khi cuộn lên.</li>
+    </ul>
+    <div class="src">Nguồn:
+      <a href="https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns" target="_blank" rel="noopener">Android – Layout &amp; nav patterns</a> ·
+      <a href="https://developer.android.com/develop/ui/compose/components/navigation-bar" target="_blank" rel="noopener">Compose Navigation bar</a> ·
+      <a href="https://material.io/components/bottom-navigation" target="_blank" rel="noopener">Material – Bottom navigation</a> ·
+      <a href="https://www.sap.com/design-system/fiori-design-android/v25-4/components/m3-standard-components/navigation-bar/usage" target="_blank" rel="noopener">SAP Fiori – M3 Navigation bar</a> ·
+      <a href="https://developer.apple.com/design/human-interface-guidelines/tab-bars" target="_blank" rel="noopener">Apple HIG – Tab bars</a> ·
+      <a href="https://developer.apple.com/videos/play/wwdc2025/284/" target="_blank" rel="noopener">WWDC25 – Liquid Glass</a> ·
+      <a href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/" target="_blank" rel="noopener">Apple Newsroom</a> ·
+      <a href="https://www.sap.com/design-system/fiori-design-ios/v25-4/components/navigation-and-search/tab-bar/usage" target="_blank" rel="noopener">SAP Fiori iOS – Tab bar</a> ·
+      <a href="https://smashingmagazine.com/2016/11/the-golden-rules-of-mobile-navigation-design" target="_blank" rel="noopener">Smashing – Golden rules of bottom nav</a> ·
+      <a href="https://mobbin.com/glossary/tab-bar" target="_blank" rel="noopener">Mobbin – Tab bar</a>
+    </div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="compare">
+    <h2>So sánh nhanh</h2>
+    <table>
+      <thead><tr><th>Phương án</th><th>Số mục</th><th>Nhãn</th><th>Vùng chạm @360px</th><th>Dễ hiểu lần đầu</th><th>Chiếm chỗ nội dung</th><th>Công sửa từ bản hiện tại</th></tr></thead>
+      <tbody>
+        <tr><td>A. Cung tròn nổi</td><td>6</td><td>Chỉ mục active</td><td class="ok">≈54px</td><td class="mid">Trung bình</td><td class="mid">74px</td><td class="ok">Đang dùng</td></tr>
+        <tr><td>B. Material 3</td><td>6</td><td>Đủ cả 6</td><td class="ok">≈59px</td><td class="ok">Cao</td><td class="bad">72px, full-width</td><td class="ok">Nhỏ</td></tr>
+        <tr><td>C. Viên nang co giãn</td><td>6</td><td>Chỉ mục active</td><td class="mid">mục thường ≈44px</td><td class="mid">Trung bình</td><td class="mid">68px</td><td class="ok">Nhỏ–vừa</td></tr>
+        <tr><td>D. Icon + chấm</td><td>6</td><td>Không (nhấn giữ)</td><td class="ok">60px</td><td class="bad">Thấp</td><td class="ok">62px</td><td class="ok">Nhỏ</td></tr>
+        <tr><td>E. Gộp 2 quỹ</td><td>5</td><td>Đủ cả 5</td><td class="ok">72px</td><td class="ok">Cao</td><td class="mid">64px</td><td class="mid">Vừa (thêm menu chọn quỹ)</td></tr>
+        <tr><td>F. 4 mục + Thêm</td><td>5</td><td>Đủ cả 5</td><td class="ok">72px</td><td class="mid">Trung bình (2 mục bị giấu)</td><td class="mid">64px</td><td class="mid">Vừa</td></tr>
+        <tr><td>G. Kính mờ thu nhỏ</td><td>6</td><td>Đủ cả 6 (nhỏ)</td><td class="ok">≈56px</td><td class="ok">Cao</td><td class="ok">Thu còn 1 nút khi cuộn</td><td class="bad">Vừa–lớn (cuộn, blur)</td></tr>
+      </tbody>
+    </table>
+    <p class="rec"><b>Đề xuất:</b> nếu giữ 6 mục và muốn gọn, <b>C (viên nang co giãn)</b> cân bằng nhất. Mục active vừa có màu vừa có chữ, các mục khác chỉ là icon, chuyển mục có chuyển động rõ. Nếu ưu tiên dễ hiểu cho thành viên mới và bám đúng hướng dẫn (≤ 5 mục), chọn <b>E (gộp 2 quỹ)</b>; app đã có vuốt ngang để chuyển giữa 2 quỹ nên mục "Quỹ" gộp vẫn đổi quỹ nhanh. A (đang dùng) đẹp nhưng cung ở 2 đầu phải lùi vào, làm icon lệch khỏi cột. D chỉ nên dùng khi mọi người đã quen app.</p>
+  </section>
+</div>
+
+<script>
+const ITEMS = [
+  { k: 'index',      t: 'Tổng quan',  i: 'solar:home-2-bold-duotone' },
+  { k: 'thu-thang',  t: 'Quỹ tháng',  i: 'solar:wallet-bold-duotone', bd: 3 },
+  { k: 'thu-phat',   t: 'Quỹ bia',    i: 'solar:sport-field-bold-duotone' },
+  { k: 'chi-tieu',   t: 'Chi tiêu',   i: 'solar:banknote-2-bold-duotone' },
+  { k: 'thong-ke',   t: 'Thống kê',   i: 'solar:chart-2-bold-duotone' },
+  { k: 'thanh-vien', t: 'Thành viên', i: 'solar:users-group-rounded-bold-duotone' },
+];
+const byKey = Object.fromEntries(ITEMS.map(x => [x.k, x]));
+const FUND = { k: 'quy', t: 'Quỹ', i: 'solar:wallet-bold-duotone', bd: 3 };
+const MORE = { k: 'more', t: 'Thêm', i: 'solar:menu-dots-circle-bold-duotone' };
+
+const OPTS = [
+  { key: 'A', cls: 'bm-a', name: 'Cung tròn nổi', tag: ['tag-now', 'Đang dùng'], start: 'thu-phat',
+    desc: 'Thanh nổi bo tròn, chỉ icon. Mục active có cung nhô lên ở mép trên, icon nâng vào cung và hiện nhãn. Viền gradient sáng ở mép trên.',
+    pros: ['Nổi bật, cá tính, hợp nền tối', 'Thấy ngay đang ở đâu'],
+    cons: ['Ở 2 đầu cung phải lùi vào nên icon lệch khỏi cột', 'Cần JS vẽ SVG, phức tạp nhất để bảo trì'],
+    meta: ['6 mục', 'Nhãn: active', 'Vùng chạm ≈54px'] },
+  { key: 'B', cls: 'bm-b', name: 'Material 3 – viên chỉ báo', start: 'thu-thang',
+    desc: 'Thanh full-width theo Material 3: viên nang màu nhạt sau icon active, cả 6 mục luôn có nhãn (chữ 10px).',
+    pros: ['Dễ hiểu nhất, không phải đoán icon', 'Chuẩn Android, dễ làm'],
+    cons: ['6 nhãn khá chật, chữ nhỏ', 'Nhìn phổ thông, cao 72px'],
+    meta: ['6 mục', 'Nhãn: tất cả', 'Vùng chạm ≈59px'] },
+  { key: 'C', cls: 'bm-c', name: 'Viên nang co giãn', tag: ['tag-rec', 'Đề xuất'], start: 'thong-ke',
+    desc: 'Thanh nổi dạng viên nang. Mục active nở rộng thành viên nang có icon + nhãn nằm ngang, các mục khác thu về icon. Kiểu "expanding tab" hay gặp ở app tài chính.',
+    pros: ['Mục active rõ cả màu lẫn chữ', 'Chuyển mục có chuyển động dễ chịu', 'Không cần vẽ SVG'],
+    cons: ['Mục thường còn ≈44px – vừa đủ chuẩn Apple, dưới 48dp Material', 'Các icon xê dịch khi đổi mục'],
+    meta: ['6 mục', 'Nhãn: active', 'Vùng chạm ≈44–110px'] },
+  { key: 'D', cls: 'bm-d', name: 'Chỉ icon + chấm', start: 'chi-tieu',
+    desc: 'Tối giản nhất: chỉ icon, mục active đổi màu và có chấm nhỏ bên dưới. Nhấn giữ một icon để xem tên.',
+    pros: ['Gọn, nhẹ, rộng rãi', 'Vùng chạm lớn nhất (60px)'],
+    cons: ['Icon ví / tiền dễ nhầm khi không có chữ', 'Nhấn giữ khó phát hiện'],
+    meta: ['6 mục', 'Nhãn: không', 'Vùng chạm 60px'] },
+  { key: 'E', cls: 'bm-e', name: 'Gộp 2 quỹ thành "Quỹ"', start: 'thu-thang',
+    desc: 'Còn 5 mục đúng hướng dẫn. Mục "Quỹ" nhớ quỹ đang xem; bấm lần nữa khi đang ở Quỹ sẽ bật menu chọn Quỹ tháng / Quỹ bia. Vuốt ngang trong trang vẫn đổi quỹ như hiện nay.',
+    pros: ['Đủ nhãn, không chật', 'Đúng chuẩn ≤ 5 mục'],
+    cons: ['Đổi quỹ tốn thêm 1 chạm (hoặc vuốt)', 'Ngược với lần tách 2 mục vừa rồi'],
+    meta: ['5 mục', 'Nhãn: tất cả', 'Vùng chạm 72px'] },
+  { key: 'F', cls: 'bm-f', name: '4 mục + "Thêm"', start: 'thu-phat',
+    desc: 'Giữ 4 mục dùng nhiều nhất (Tổng quan, 2 quỹ, Chi tiêu), gom Thống kê và Thành viên vào nút "Thêm" mở bảng dưới. Kiểu tab "More" của iOS.',
+    pros: ['Đủ nhãn, thanh thoáng', 'Có chỗ thêm mục sau này (Cài đặt…)'],
+    cons: ['Thống kê, Thành viên bị giấu đi 1 lớp', 'Nút "Thêm" thường ít người bấm'],
+    meta: ['5 mục', 'Nhãn: tất cả', 'Vùng chạm 72px'] },
+  { key: 'G', cls: 'bm-g', name: 'Kính mờ, thu nhỏ khi cuộn', start: 'index',
+    desc: 'Theo iOS 26 Liquid Glass: thanh nổi nền kính mờ thấy nội dung phía sau, đủ nhãn. Cuộn xuống thì thu lại chỉ còn nút của mục đang xem; cuộn lên hoặc bấm vào thì nở ra.',
+    pros: ['Hiện đại, nhường chỗ cho nội dung', 'Vẫn đủ nhãn khi mở'],
+    cons: ['Blur tốn pin/GPU trên máy yếu', 'Phải bắt sự kiện cuộn ở mọi trang'],
+    meta: ['6 mục', 'Nhãn: tất cả (nhỏ)', 'Vùng chạm ≈56px'] },
+];
+
+const btnHTML = (it, on) =>
+  `<button type="button" data-k="${it.k}" class="${on ? 'on' : ''}" aria-label="${it.t}" aria-current="${on ? 'page' : 'false'}">`
+  + `<iconify-icon icon="${it.i}"></iconify-icon><span class="lb">${it.t}</span>`
+  + (it.bd ? `<span class="bd">${it.bd}</span>` : '') + `</button>`;
+
+function screenHTML(_, title, n = 6) {
+  return `<div class="mk-over">FC Sunday</div><div class="mk-title" data-title>${title}</div>` + '<div class="mk"></div>'.repeat(n);
+}
+
+function renderAll() {
+const grid = document.getElementById('grid');
+OPTS.forEach(o => {
+  const card = document.createElement('article');
+  card.className = 'opt';
+  card.innerHTML = `
+    <div class="opt__top"><span class="opt__key">${o.key}</span><span class="opt__name">${o.name}</span>${o.tag ? `<span class="opt__tag ${o.tag[0]}">${o.tag[1]}</span>` : ''}</div>
+    <div class="phone"><div class="screen"></div></div>
+    <div class="hint">${o.key === 'D' ? 'Bấm để chuyển · nhấn giữ icon để xem tên' : o.key === 'E' ? 'Bấm "Quỹ" khi đang ở Quỹ để chọn quỹ' : o.key === 'F' ? 'Bấm "Thêm" để mở bảng' : o.key === 'G' ? 'Cuộn trong khung để thấy thanh thu nhỏ' : 'Bấm icon để chuyển mục'}</div>
+    <div class="opt__desc">${o.desc}</div>
+    <div class="opt__pc">${o.pros.map(p => `<div><b>+</b> ${p}</div>`).join('')}${o.cons.map(c => `<div><i>–</i> ${c}</div>`).join('')}</div>
+    <div class="opt__meta">${o.meta.map(m => `<span class="chip">${m}</span>`).join('')}</div>`;
+  grid.appendChild(card);
+  INIT[o.key](card.querySelector('.phone'), o);
+});
+}
+
+/* ── Khởi tạo từng phương án ── */
+function INIT_basic(phone, o, items, opts = {}) {
+  const screen = phone.querySelector('.screen');
+  let active = o.start;
+  screen.innerHTML = screenHTML('', byKey[active]?.t || '', opts.cards || 6);
+  const nav = document.createElement('nav');
+  nav.className = 'bm ' + o.cls;
+  phone.appendChild(nav);
+  // Dựng nút 1 lần (iconify-icon không vẽ lại khi bị thay innerHTML); đổi mục chỉ bật/tắt class
+  const list = items();
+  nav.innerHTML = list.map(it => btnHTML(it, false)).join('');
+  opts.build?.(nav);
+  const render = () => {
+    nav.querySelectorAll('button[data-k]').forEach((b, i) => {
+      const on = opts.isOn ? opts.isOn(list[i], active) : list[i].k === active;
+      b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false');
+    });
+    screen.querySelector('[data-title]').textContent = byKey[active]?.t || '';
+    opts.after?.(nav, active);
+  };
+  const api = { get active() { return active; }, set(k) { active = k; render(); }, render, nav, screen };
+  nav.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) (opts.onTap ? opts.onTap(b.dataset.k, api) : api.set(b.dataset.k)); });
+  render();
+  return api;
+}
+
+const INIT = {
+  /* A: cung tròn – cùng thuật toán với components-loader.js › initBottomNavShape */
+  A(phone, o) {
+    const T = 20, HH = 16, HW = 42, R = 24;
+    const HUMP = [[15,19,21,15.5,27,9.5],[32,4.5,36.5,0,42,0],[47.5,0,52,4.5,57,9.5],[63,15.5,69,19,84,19]];
+    const f = n => +n.toFixed(2);
+    let cur = null, raf = 0;
+    const api = INIT_basic(phone, o, () => ITEMS, { after: () => queueMicrotask(() => draw(true)), build: nav => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const gid = 'g' + Math.random().toString(36).slice(2);
+      svg.innerHTML = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="78"><stop offset="0" style="stop-color:var(--edge);stop-opacity:.26"/><stop offset=".45" style="stop-color:var(--edge);stop-opacity:.1"/><stop offset="1" style="stop-color:var(--edge);stop-opacity:.02"/></linearGradient></defs><path class="fill"/><path class="line" stroke="url(#${gid})"/>`;
+      nav.prepend(svg);
+    } });
+    function shape(cx) {
+      const nav = api.nav, W = nav.clientWidth, H = nav.clientHeight, B = T + H, r = Math.min(R, H / 2);
+      const x0 = cx - HW, x1 = cx + HW, rl = Math.max(0, Math.min(r, x0)), rr = Math.max(0, Math.min(r, W - x1));
+      const P = (u, v) => `${f(x0 + u / 84 * 2 * HW)} ${f(T - (19 - v) / 19 * HH)}`;
+      const d = `M0 ${B - r}V${T + rl}` + (rl ? `A${rl} ${rl} 0 0 1 ${f(rl)} ${T}` : '') + `H${f(x0)}`
+        + HUMP.map(c => `C${P(c[0], c[1])} ${P(c[2], c[3])} ${P(c[4], c[5])}`).join('')
+        + `H${f(W - rr)}` + (rr ? `A${rr} ${rr} 0 0 1 ${W} ${f(T + rr)}` : '')
+        + `V${B - r}A${r} ${r} 0 0 1 ${W - r} ${B}H${r}A${r} ${r} 0 0 1 0 ${B - r}Z`;
+      const svg = nav.querySelector('svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${B}`);
+      svg.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
+    }
+    function target() {
+      const nav = api.nav, a = nav.querySelector('button.on'), nr = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
+      const cx = r.left - nr.left + r.width / 2, lo = R * .5 + HW, hc = Math.min(Math.max(cx, lo), nr.width - lo);
+      nav.querySelectorAll('button').forEach(x => x !== a && x.style.removeProperty('--dx'));
+      a.style.setProperty('--dx', f(hc - cx) + 'px');
+      return hc;
+    }
+    function draw(animate) {
+      if (!api.nav.clientWidth) return;
+      const to = target(); cancelAnimationFrame(raf);
+      if (!animate || cur == null) { cur = to; shape(cur); return; }
+      const from = cur, t0 = performance.now();
+      const step = now => { const k = Math.min(1, (now - t0) / 280), e = 1 - (1 - k) ** 3; cur = from + (to - from) * e; shape(cur); if (k < 1) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    }
+    new ResizeObserver(() => { cur = null; draw(false); }).observe(api.nav);
+  },
+  B(phone, o) {
+    INIT_basic(phone, o, () => ITEMS, { build: nav => nav.querySelectorAll('button').forEach(b => {
+      const ic = b.querySelector('iconify-icon'); const w = document.createElement('span'); w.className = 'ind'; b.insertBefore(w, ic); w.appendChild(ic);
+    }) });
+  },
+  C(phone, o) { INIT_basic(phone, o, () => ITEMS); },
+  D(phone, o) {
+    const api = INIT_basic(phone, o, () => ITEMS);
+    let timer = 0;
+    api.nav.addEventListener('pointerdown', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      timer = setTimeout(() => {
+        const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = byKey[b.dataset.k].t;
+        b.appendChild(tip); setTimeout(() => tip.remove(), 1200);
+      }, 380);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => api.nav.addEventListener(ev, () => clearTimeout(timer)));
+    api.nav.addEventListener('contextmenu', e => e.preventDefault());
+  },
+  E(phone, o) {
+    let fund = 'thu-thang', pop = null;
+    const closePop = () => { pop?.remove(); pop = null; };
+    const items = () => [ITEMS[0], { ...FUND, t: 'Quỹ' }, ...ITEMS.slice(3)];
+    const api = INIT_basic(phone, o, items, {
+      isOn: (it, a) => it.k === 'quy' ? (a === 'thu-thang' || a === 'thu-phat') : it.k === a,
+      after: (nav, a) => {
+        const q = nav.querySelector('[data-k="quy"] .lb');
+        q.textContent = (a === 'thu-thang' || a === 'thu-phat') ? byKey[a].t + ' ▴' : 'Quỹ';
+        nav.querySelector('[data-k="quy"] iconify-icon').setAttribute('icon', a === 'thu-phat' ? byKey['thu-phat'].i : FUND.i);
+      },
+      onTap(k, api) {
+        if (k !== 'quy') { closePop(); return api.set(k); }
+        const inFund = api.active === 'thu-thang' || api.active === 'thu-phat';
+        if (!inFund) { closePop(); return api.set(fund); }
+        if (pop) return closePop();
+        const b = api.nav.querySelector('[data-k="quy"]'), pr = phone.getBoundingClientRect(), br = b.getBoundingClientRect();
+        pop = document.createElement('div'); pop.className = 'pop';
+        pop.innerHTML = ['thu-thang', 'thu-phat'].map(x => `<button type="button" data-f="${x}" class="${api.active === x ? 'on' : ''}"><iconify-icon icon="${byKey[x].i}"></iconify-icon>${byKey[x].t}</button>`).join('');
+        phone.appendChild(pop);
+        pop.style.left = Math.max(8, br.left - pr.left + br.width / 2 - pop.offsetWidth / 2) + 'px';
+        pop.addEventListener('click', e => { const x = e.target.closest('[data-f]'); if (!x) return; fund = x.dataset.f; closePop(); api.set(fund); });
+      },
+    });
+    phone.querySelector('.screen').addEventListener('click', closePop);
+  },
+  F(phone, o) {
+    const close = () => phone.querySelectorAll('.shade,.sheet').forEach(x => x.remove());
+    INIT_basic(phone, o, () => [...ITEMS.slice(0, 4), MORE], {
+      isOn: (it, a) => it.k === 'more' ? (a === 'thong-ke' || a === 'thanh-vien') : it.k === a,
+      onTap(k, api) {
+        if (k !== 'more') return api.set(k);
+        const shade = document.createElement('div'); shade.className = 'shade'; shade.onclick = close;
+        const sheet = document.createElement('div'); sheet.className = 'sheet';
+        sheet.innerHTML = [byKey['thong-ke'], byKey['thanh-vien'], { k: 'cai-dat', t: 'Cài đặt', i: 'solar:settings-bold-duotone' }]
+          .map(it => `<button type="button" data-s="${it.k}" class="${api.active === it.k ? 'on' : ''}"><iconify-icon icon="${it.i}"></iconify-icon>${it.t}</button>`).join('');
+        sheet.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; close(); if (byKey[b.dataset.s]) api.set(b.dataset.s); };
+        phone.append(shade, sheet);
+      },
+    });
+  },
+  G(phone, o) {
+    const api = INIT_basic(phone, o, () => ITEMS, { cards: 12 });
+    api.screen.insertAdjacentHTML('afterbegin', '<div class="scroll-hint">↓ Cuộn xuống để thanh thu nhỏ</div>');
+    let last = 0;
+    api.screen.addEventListener('scroll', () => {
+      const y = api.screen.scrollTop;
+      if (y > last + 4 && y > 20) api.nav.classList.add('mini');
+      else if (y < last - 4) api.nav.classList.remove('mini');
+      last = y;
+    }, { passive: true });
+    api.nav.addEventListener('click', e => { if (api.nav.classList.contains('mini')) { e.stopPropagation(); api.nav.classList.remove('mini'); } }, true);
+  },
+};
+
+renderAll();
+
+/* Màu viền gradient của A theo theme */
+const root = document.documentElement;
+const syncEdge = () => root.style.setProperty('--edge', root.dataset.theme === 'light' ? '#000' : '#fff');
+syncEdge();
+document.getElementById('theme-btn').onclick = () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; syncEdge(); };
+</script>
+</body>
+</html>

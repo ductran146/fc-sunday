@@ -20,7 +20,7 @@
   // bottom-nav, login-modal) rồi mới hiện khung. Giờ giữ bản đã tải trong
   // localStorage để chèn ngay, đồng thời tải lại ngầm cho lần sau.
   // Sửa nội dung thư mục components/ thì tăng FRAG_VERSION để bỏ bản cũ.
-  const FRAG_VERSION = '4';
+  const FRAG_VERSION = '8';
   const fragKey = name => `fc-frag-${FRAG_VERSION}-${name}`;
 
   function fetchFragment(name) {
@@ -352,9 +352,10 @@
   //  - đang mở popup/bảng trượt, hoặc vuốt trong ô nhập
   function initTabSwipe() {
     // Có 2 bộ tab (thanh dưới header cho điện thoại, bộ trong tiêu đề cho desktop) → lấy bộ đang hiện
-    const nav = [...document.querySelectorAll('.fund-tabs')].find(n => n.getClientRects().length) || document.querySelector('.fund-tabs');
-    const tabs = nav ? [...nav.querySelectorAll('.fund-tab')] : [];
+    // Vuốt ngang đổi Quỹ tháng ⇄ Quỹ bia (2 mục riêng trên thanh dưới); chỉ có tác dụng ở 2 trang này
+    const tabs = ['thu-thang', 'thu-phat'].map(k => document.querySelector(`.bottom-nav-item[data-nav="${k}"]`)).filter(Boolean);
     if (tabs.length < 2) return;
+    const onFundPage = () => ['thu-thang', 'thu-phat'].includes(document.body.dataset.active);
     let cur = -1, drag = 0, target = null;
     let x0 = 0, y0 = 0, t0 = 0, on = false, sx = null, sxLeft = 0;
 
@@ -378,7 +379,7 @@
 
     document.addEventListener('touchstart', e => {
       on = false; drag = 0; target = null;
-      if (e.touches.length !== 1) return;
+      if (e.touches.length !== 1 || !onFundPage()) return;
       cur = tabs.findIndex(tab => tab.classList.contains('active'));
       const t = e.target;
       if (t.closest('input, textarea, select, .sheet-backdrop, .modal, .sheet, [role="dialog"]')) return;
@@ -418,16 +419,127 @@
   // getBoundingClientRect (cả phần lẻ pixel, cả tai thỏ) để các khối nối khít nhau.
   function initStickOffsets() {
     const topbar = document.querySelector('.topbar'), tabs = document.querySelector('.fund-tabs-bar');
-    if (!topbar || !tabs) return;
+    if (!topbar) return;
     const root = document.documentElement.style;
     const set = () => {
-      const a = topbar.getBoundingClientRect().height, b = tabs.getBoundingClientRect().height;
+      const a = topbar.getBoundingClientRect().height, b = tabs ? tabs.getBoundingClientRect().height : 0;
       root.setProperty('--stick-tabs', a + 'px');
       root.setProperty('--stick-tt', (a + b) + 'px');
     };
     set();
     window.addEventListener('resize', set);
-    if ('ResizeObserver' in window) { const ro = new ResizeObserver(set); ro.observe(topbar); ro.observe(tabs); }
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(set); ro.observe(topbar); if (tabs) ro.observe(tabs); }
+  }
+
+  // ── Bottom nav (mobile): viên nang co giãn ──────────────────
+  // Mục active nở rộng (CSS flex-grow), viên chỉ báo .bnav-pill bám theo mục đó
+  // trong suốt lúc chuyển. Tải trang mới: dựng lại trạng thái của trang trước rồi
+  // chuyển sang mục hiện tại → đổi mục kiểu nào (tải trang hay chuyển trong trang
+  // giữa 2 quỹ) cũng cùng một chuyển động.
+  function initBottomNavPill() {
+    const inner = document.querySelector('.bottom-nav-inner');
+    if (!inner || inner.querySelector('.bnav-pill')) return;
+    const items = [...inner.querySelectorAll('.bottom-nav-item')];
+    // bọc icon + badge để badge bám góc icon
+    items.forEach(it => {
+      const ic = it.querySelector('.icon'), bd = it.querySelector('.bottom-nav-badge');
+      if (!ic || ic.parentElement.classList.contains('bnav-ic')) return;
+      const w = document.createElement('span'); w.className = 'bnav-ic';
+      ic.replaceWith(w); w.append(ic); if (bd) w.append(bd);
+    });
+    const pill = document.createElement('span');
+    pill.className = 'bnav-pill'; pill.setAttribute('aria-hidden', 'true');
+    inner.prepend(pill);
+
+    const mobile = () => getComputedStyle(pill).display !== 'none';
+    const activeEl = () => inner.querySelector('.bottom-nav-item.active');
+    let px = 0, pw = 0;   // vị trí đang vẽ của viên chỉ báo
+    const setPill = (x, w) => { px = x; pw = w; pill.style.width = w + 'px'; pill.style.transform = `translateX(${x}px)`; };
+    const place = () => {
+      const a = activeEl();
+      pill.style.opacity = a ? '1' : '0';
+      if (a) setPill(a.offsetLeft, a.offsetWidth);
+    };
+    let raf = 0, moving = false;
+    // Trượt từ vị trí cũ tới ô của mục mới; ô đó cũng đang nở ra (flex-grow) nên
+    // mỗi khung hình đo lại đích rồi nội suy theo đường cong giống CSS.
+    const ease = t => 1 - Math.pow(1 - t, 4);
+    const follow = () => {
+      cancelAnimationFrame(raf);
+      const a = activeEl();
+      if (!a) return place();
+      pill.style.opacity = '1';
+      const x0 = px, w0 = pw, t0 = performance.now(), dur = 420;
+      moving = true;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), e = ease(k);
+        setPill(x0 + (a.offsetLeft - x0) * e, w0 + (a.offsetWidth - w0) * e);
+        if (k < 1) raf = requestAnimationFrame(step); else { moving = false; place(); }
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const keyOf = el => el?.dataset.nav || '';
+    let last = activeEl();
+    const remember = () => { try { sessionStorage.setItem('fc-bnav-prev', keyOf(activeEl())); } catch {} };
+
+    // Trạng thái ban đầu: hiện mục của trang trước, rồi chuyển sang mục hiện tại
+    let prev = null;
+    try { prev = sessionStorage.getItem('fc-bnav-prev'); } catch {}
+    const prevEl = prev && items.find(it => it.dataset.nav === prev);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    inner.classList.add('bnav-instant');
+    if (last && prevEl && prevEl !== last && mobile() && !reduce) {
+      last.classList.remove('active'); prevEl.classList.add('active');
+      const target = last; last = prevEl;
+      place(); void inner.offsetWidth;
+      inner.classList.remove('bnav-instant');
+      requestAnimationFrame(() => { prevEl.classList.remove('active'); target.classList.add('active'); });
+    } else {
+      place(); void inner.offsetWidth;
+      inner.classList.remove('bnav-instant');
+    }
+    remember();
+
+    new MutationObserver(() => {
+      const a = activeEl();
+      if (a === last) return;
+      last = a; remember(); follow();
+    }).observe(inner, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    // Bấm mục sang trang khác: chuyển mục ngay trên trang hiện tại (viên nang trượt +
+    // nở ra), gần xong mới chuyển trang → trang mới hiện thẳng trạng thái cuối, không
+    // chạy lại hiệu ứng, không có lúc thanh đứng im rồi nháy.
+    const FUND = ['thu-thang', 'thu-phat'];
+    let leaving = false;
+    inner.addEventListener('click', e => {
+      const a = e.target.closest('a.bottom-nav-item');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!mobile() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const key = a.dataset.nav, here = document.body.dataset.active;
+      if (FUND.includes(key) && FUND.includes(here) && window._switchFundTab) return; // fund-tabs.js chuyển trong trang
+      e.preventDefault();
+      if (leaving || a.classList.contains('active')) return;
+      leaving = true;
+      items.forEach(it => {
+        const on = it === a;
+        it.classList.toggle('active', on);
+        if (on) it.setAttribute('aria-current', 'page'); else it.removeAttribute('aria-current');
+      });
+      setTimeout(() => location.assign(a.href), 300);
+    });
+    // Quay lại bằng nút Back (trang lấy từ bfcache): trả thanh về đúng mục của trang
+    window.addEventListener('pageshow', ev => {
+      if (!ev.persisted) return;
+      leaving = false;
+      const here = document.body.dataset.active;
+      inner.classList.add('bnav-instant');
+      items.forEach(it => it.classList.toggle('active', it.dataset.nav.split(/\s+/).includes(here)));
+      last = activeEl(); cancelAnimationFrame(raf); moving = false; place(); remember();
+      void inner.offsetWidth; inner.classList.remove('bnav-instant');
+    });
+
+    const onResize = () => { if (!moving) place(); };
+    if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(inner);
+    else window.addEventListener('resize', onResize);
   }
 
   // ── Main init ──────────────────────────────────────────────
@@ -460,6 +572,7 @@
     initInstallBtn();
     initTabSwipe();
     initStickOffsets();
+    initBottomNavPill();
 
     // Hide install section in PWA mode
     if (isPWA()) {
