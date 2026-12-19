@@ -164,8 +164,17 @@ window._fundPanels['thu-phat'] = function(signal) {
     _result = result;
     setMatchResult(result);
     document.getElementById('match-modal').style.display='flex';
+    fitPickSticky();
     const sh=document.querySelector('#match-modal .sheet'); if(sh) sh.scrollTop=0;
   }
+  // Khối đếm + tìm (.pick-sticky) dính ngay dưới tiêu đề form: top = vị trí dính của .sheet-head + chiều cao của nó
+  function fitPickSticky() {
+    const head = document.querySelector('#match-modal .sheet-head'), sheet = document.querySelector('#match-modal .sheet');
+    if (!head || !sheet) return;
+    const top = (parseFloat(getComputedStyle(head).top) || 0) + head.offsetHeight;
+    sheet.style.setProperty('--pick-top', top + 'px');
+  }
+  window.addEventListener('resize', fitPickSticky);
   window.openAddMatch  = function(mi)      { openMatchModal(mi, null); };
   window.openEditMatch = function(matchId) {
     const m=(_S?.matches||[]).find(m=>m.id==matchId); if(m) openMatchModal(m.monthIdx, matchId);

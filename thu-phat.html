@@ -136,7 +136,11 @@
     .pick-pill--w { background: rgba(46,204,113,.12); color: var(--color-success); }
     .pick-pill--l { background: rgba(224,57,44,.12); color: var(--color-accent-light); }
     .pick-pill--o { background: var(--bg-elevated); color: var(--text-muted); }
-    .pick-search { margin-bottom: 8px; }
+    .pick-search { margin-bottom: 0; }   /* khoảng cách dưới nằm ở .pick-sticky — margin trên ô làm nút × (căn giữa theo khung bọc) lệch xuống */
+    /* Khối đếm + tìm dính ngay dưới .sheet-head (--pick-top = mép dưới tiêu đề, JS đo); kéo giãn hết lề sheet để nền che danh sách */
+    .pick-sticky { position: sticky; top: var(--pick-top, 0px); z-index: 4; display: flex; flex-direction: column; gap: 8px;
+      margin: 0 calc(var(--sheet-pad-x) * -1); padding: 4px var(--sheet-pad-x) 8px; background: var(--bg-surface); }
+    .pick-count .pick-pill--p { order: -1; }   /* hoà: Đá trước Nghỉ */
     .pick-list { display: flex; flex-direction: column; border: 1px solid var(--bg-border); border-radius: 14px; overflow: hidden; }
     .pick-row { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: var(--bg-surface); border-top: 1px solid var(--bg-border); }
     .pick-row:first-child { border-top: 0; }
@@ -436,11 +440,14 @@
       </div>
       <div class="draw-note" id="draw-note" hidden>⚖️ Trận hoà: không ai phải nộp quỹ bia. Chọn người có đá bên dưới — chuỗi thắng/thua của họ dừng lại.</div>
       <div class="field" id="pick-field">
-        <div class="pick-head">
-          <label style="margin:0">Thành viên</label>
-          <div class="pick-count"><span class="pick-pill pick-pill--w" id="pick-cnt-w">Thắng 0</span><span class="pick-pill pick-pill--l" id="pick-cnt-l">Thua 0</span><span class="pick-pill pick-pill--o" id="pick-cnt-o">Nghỉ 0</span></div>
+        <!-- Số người Thắng / Nghỉ / Thua + ô tìm: dính ngay dưới tiêu đề form khi cuộn danh sách -->
+        <div class="pick-sticky" id="pick-sticky">
+          <div class="pick-head">
+            <label style="margin:0">Thành viên</label>
+            <div class="pick-count"><span class="pick-pill pick-pill--w" id="pick-cnt-w">Thắng 0</span><span class="pick-pill pick-pill--o" id="pick-cnt-o">Nghỉ 0</span><span class="pick-pill pick-pill--l" id="pick-cnt-l">Thua 0</span></div>
+          </div>
+          <input type="text" class="input pick-search" id="pick-search" placeholder="Tìm thành viên…" autocomplete="off" oninput="filterPick(this.value)">
         </div>
-        <input type="text" class="input pick-search" id="pick-search" placeholder="Tìm thành viên…" autocomplete="off" oninput="filterPick(this.value)">
         <div class="pick-list" id="pick-list"></div>
       </div>
       <div class="field">
