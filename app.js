@@ -984,9 +984,21 @@ window.fcInitials = function (name) {
   const first = s => (s.match(/\p{L}/u) || [''])[0];
   return (first(w[0]) + (w.length > 1 ? first(w[w.length - 1]) : '')).toLocaleUpperCase('vi');
 };
-window.fcPodiumAvatar = function (name) {
-  const esc = String(name || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  return `<span class="podium-avatar" aria-hidden="true" title="${esc}">${window.fcInitials(name)}</span>`;
+// Ảnh đại diện thành viên: data URL ảnh nhỏ lưu trong member.avatar (chỉ nhận ảnh base64 hợp lệ)
+window.fcAvatarSrc = function (m) {
+  const v = m && m.avatar;
+  return typeof v === 'string' && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
+};
+// Nội dung vòng avatar: ảnh nếu có, không thì chữ cái đầu
+window.fcAvatarInner = function (m) {
+  const src = window.fcAvatarSrc(m);
+  return src ? `<img class="fc-av-img" src="${src}" alt="" decoding="async">` : window.fcInitials(m && m.name);
+};
+// Nhận member (có ảnh) hoặc tên
+window.fcPodiumAvatar = function (x) {
+  const m = x && typeof x === 'object' ? x : { name: x };
+  const esc = String(m.name || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<span class="podium-avatar${window.fcAvatarSrc(m) ? ' has-img' : ''}" aria-hidden="true" title="${esc}">${window.fcAvatarInner(m)}</span>`;
 };
 
 // Khởi động: hiện dữ liệu cache rồi kết nối Firebase (xem __fcStart ở trên)

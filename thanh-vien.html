@@ -128,6 +128,20 @@
       <button class="btn btn-close" type="button" aria-label="Đóng" onclick="document.getElementById('add-member-modal').style.display='none'"><svg class="btn-close__ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="av-edit">
+        <button type="button" class="av-edit__pic" id="member-avatar-btn" aria-label="Chọn ảnh đại diện">
+          <span class="av-edit__img" id="member-avatar-preview" aria-hidden="true">?</span>
+          <span class="av-edit__cam" aria-hidden="true"><iconify-icon icon="solar:camera-bold"></iconify-icon></span>
+        </button>
+        <div class="av-edit__side">
+          <span class="av-edit__label">Ảnh đại diện</span>
+          <div class="av-edit__btns">
+            <button type="button" class="btn btn-surface btn-h32" id="member-avatar-pick">Chọn ảnh</button>
+            <button type="button" class="btn btn-ghost btn-h32 av-edit__rm" id="member-avatar-remove">Xoá ảnh</button>
+          </div>
+        </div>
+        <input type="file" id="member-avatar-file" accept="image/*" hidden>
+      </div>
       <div class="field">
         <label>Họ tên</label>
         <input type="text" class="input" id="member-name" placeholder="Nguyễn Văn A">
@@ -378,7 +392,7 @@
                 const totalColor   = d.total   > 0 ? 'color:var(--color-accent-light)' : 'color:var(--color-success)';
                 return `<tr class="fade-in member-tr" data-id="${m.id}" tabindex="0" style="height:40px" aria-label="Xem chi tiết ${m.name}">
                   <td style="color:var(--text-muted);font-size:13px">${i + 1}</td>
-                  <td style="font-weight:700;color:var(--text-primary)">${m.name}</td>
+                  <td style="font-weight:700;color:var(--text-primary)"><span class="member-name-cell"><span class="member-av member-av--sm" aria-hidden="true">${window.fcAvatarInner(m)}</span><span class="member-name-cell__t">${m.name}</span></span></td>
                   <td style="text-align:left">${STATUS_BADGE[m.status] || ''}</td>
                   <td style="text-align:center;font-weight:600;color:var(--text-secondary)">${d.soTran}</td>
                   <td style="text-align:right;font-weight:700;${noThangColor}">${d.noThang > 0 ? fmt(d.noThang) : '✓'}</td>
@@ -425,6 +439,7 @@
           </div>
           <div class="member-row member-detail-card member-swipe-card">
             <div class="member-detail-card__top">
+              <span class="member-av" aria-hidden="true">${window.fcAvatarInner(m)}</span>
               <div class="member-row__name">${m.name}</div>
               <div class="member-detail-card__status">
                 ${STATUS_BADGE[m.status] || ''}
@@ -511,7 +526,7 @@
     if (bp) bday = fmtBday(bp);
     const phone = m.phone ? `<a class="mi-link" href="tel:${escH(m.phone.replace(/\s+/g, ''))}">${escH(m.phone)}</a>` : '--';
     const months = debt.months.map(o => `<span class="mi-chip">${F.monthLabel(o, _year)}</span>`).join('');
-    document.getElementById('mi-avatar').textContent = window.fcInitials ? window.fcInitials(m.name) : (m.name || '?').slice(0, 1);
+    document.getElementById('mi-avatar').innerHTML = window.fcAvatarInner(m);
     document.getElementById('mi-name').textContent = m.name;
     document.getElementById('mi-status').innerHTML = STATUS_BADGE[m.status] || '';
     document.getElementById('mi-body').innerHTML = `
@@ -732,6 +747,7 @@
     document.getElementById('member-name').value   = m.name || '';
     document.getElementById('member-phone').value  = m.phone || '';
     setBdayValue(normBday(m.birthday));
+    setAvatarDraft(window.fcAvatarSrc(m));
     document.getElementById('member-status').value = m.status || 'active';
     document.getElementById('member-note').value   = m.note || '';
     document.getElementById('member-edit-id').value = m.id;
@@ -819,6 +835,60 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.style.display === 'flex') closeBdayPicker(); });
   })();
 
+  // ── Ảnh đại diện: cắt vuông giữa ảnh, thu về 128px, lưu data URL (~4–8KB) trong member.avatar ──
+  const AV_SIZE = 128;
+  let _avatarDraft = '';
+  function getAvatarDraft() { return _avatarDraft; }
+  function paintAvatarDraft() {
+    const pv = document.getElementById('member-avatar-preview');
+    if (!pv) return;
+    const name = document.getElementById('member-name')?.value || '';
+    pv.innerHTML = window.fcAvatarInner({ name, avatar: _avatarDraft });
+    document.getElementById('member-avatar-remove').hidden = !_avatarDraft;
+    document.getElementById('member-avatar-pick').textContent = _avatarDraft ? 'Đổi ảnh' : 'Chọn ảnh';
+  }
+  function setAvatarDraft(v) { _avatarDraft = v || ''; paintAvatarDraft(); }
+  window.setAvatarDraft = setAvatarDraft;
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh')); };
+      img.src = url;
+    });
+  }
+  async function fileToAvatar(file) {
+    const img = await loadImage(file);
+    const w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h);
+    if (!side) throw new Error('Ảnh rỗng');
+    const c = document.createElement('canvas');
+    c.width = c.height = AV_SIZE;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, AV_SIZE, AV_SIZE);   // ảnh PNG trong suốt → nền trắng
+    // cắt vuông lệch lên trên một chút để giữ khuôn mặt trong ảnh dọc
+    const sx = (w - side) / 2, sy = h > w ? (h - side) * 0.25 : 0;
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, AV_SIZE, AV_SIZE);
+    let out = c.toDataURL('image/webp', 0.82);
+    if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', 0.82);   // Safari cũ không xuất WebP
+    return out;
+  }
+  (function initAvatarEdit() {
+    const file = document.getElementById('member-avatar-file');
+    if (!file) return;
+    const pick = () => { file.value = ''; file.click(); };
+    document.getElementById('member-avatar-btn').addEventListener('click', pick);
+    document.getElementById('member-avatar-pick').addEventListener('click', pick);
+    document.getElementById('member-avatar-remove').addEventListener('click', () => setAvatarDraft(''));
+    document.getElementById('member-name')?.addEventListener('input', () => { if (!_avatarDraft) paintAvatarDraft(); });
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      try { setAvatarDraft(await fileToAvatar(f)); }
+      catch (e) { showAppNotice('Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG khác.', 'Lỗi ảnh'); }
+    });
+  })();
+
   function openAddMember() {
     if (!window._isLoggedIn?.()) {
       showAppNotice('Vui lòng đăng nhập để thêm thành viên', 'Cần đăng nhập');
@@ -829,6 +899,7 @@
     document.getElementById('member-name').value   = '';
     document.getElementById('member-phone').value  = '';
     setBdayValue('');
+    setAvatarDraft('');
     document.getElementById('member-status').value = 'active';
     document.getElementById('member-note').value   = '';
     document.getElementById('member-edit-id').value = '';
@@ -910,6 +981,7 @@
       const birthday = normBday(document.getElementById('member-birthday').value);   // 'MM-DD' hoặc rỗng
       const status = document.getElementById('member-status').value;
       const note   = document.getElementById('member-note').value.trim();
+      const avatar = getAvatarDraft();   // data URL ảnh nhỏ hoặc rỗng
       const editId = document.getElementById('member-edit-id').value;
       if (!name) { showAppNotice('Vui lòng nhập tên thành viên', 'Thiếu thông tin'); return; }
       if (!_S.members) _S.members = [];
@@ -919,6 +991,7 @@
           const prevStatus = m.status;
           m.name = name; m.phone = phone; m.status = status; m.note = note;
           if (birthday) m.birthday = birthday; else delete m.birthday;
+          if (avatar) m.avatar = avatar; else delete m.avatar;
 
           // Khi chuyển sang "đã nghỉ" → xử lý nợ
           if (status === 'left' && prevStatus !== 'left') {
@@ -944,7 +1017,7 @@
         }
       } else {
         const newId = _S.nextMid || (_S.members.length + 1);
-        _S.members.push({ id: newId, name, phone, status, note, ...(birthday ? { birthday } : {}) });
+        _S.members.push({ id: newId, name, phone, status, note, ...(birthday ? { birthday } : {}), ...(avatar ? { avatar } : {}) });
         _S.nextMid = newId + 1;
       }
       window._saveS?.(_S);

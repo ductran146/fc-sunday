@@ -3620,4 +3620,28 @@ body[data-active="thu-thang"] .thu-thang-page-title { margin-top: 0; }
 .bday-month-item.is-today .bday-month-item__tag { background: var(--color-primary); color: #1a1206; }
 .bday-month-item.is-soon .bday-month-item__tag { background: rgba(255,192,46,.14); color: var(--color-primary); }
 .bday-month-item.is-past { opacity: .6; }
-.bday-month-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+#bday-card[hidden] { display: none; }
+
+/* ── Ảnh đại diện thành viên ── */
+.fc-av-img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
+.mi-avatar, .bday-month-item__avatar, .podium-avatar, .member-av { overflow: hidden; }
+.podium-avatar.has-img { background: none; box-shadow: 0 0 0 2px rgba(var(--podium-rgb), .75); }
+.mi-avatar:has(.fc-av-img) { background: none; box-shadow: 0 0 0 1.5px rgba(255,192,46,.45); }
+.member-av { width: 36px; height: 36px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; line-height: 1; color: var(--text-secondary); background: var(--bg-border); }
+.member-av--sm { width: 28px; height: 28px; font-size: 11px; }
+.member-name-cell { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; vertical-align: middle; }
+.member-name-cell__t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* sheet sửa thành viên */
+.av-edit { display: flex; align-items: center; gap: 16px; }
+.av-edit__pic { position: relative; width: 72px; height: 72px; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.av-edit__img { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 24px; color: var(--color-primary); background: rgba(255,192,46,.14); box-shadow: inset 0 0 0 1.5px rgba(255,192,46,.45); }
+.av-edit__cam { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; color: #1a1206; background: var(--color-primary); box-shadow: 0 0 0 3px var(--bg-elevated); }
+.av-edit__pic:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.av-edit__side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.av-edit__label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.av-edit__btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.av-edit__rm { color: var(--color-accent-light); }
+.av-edit__rm[hidden] { display: none; }

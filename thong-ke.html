@@ -389,7 +389,7 @@
     const medals=['🥇','🥈','🥉'];
     const po=podium.length===1?[podium[0]]:podium.length===2?[podium[1],podium[0]]:[podium[1],podium[0],podium[2]];
     const pr=podium.length===1?[0]:podium.length===2?[1,0]:[1,0,2];
-    el.innerHTML=`<div class="podium-wrap">${po.map((r,pi)=>{const rank=pr[pi]+1;return`<div class="podium-card podium-card--${rank}"><div class="podium-medal">${window.fcPodiumAvatar(r.m.name)}</div><div class="podium-name" title="${r.m.name}">${r.m.name}</div><div class="podium-losses">${r.n} trận</div></div>`;}).join('')}</div>`
+    el.innerHTML=`<div class="podium-wrap">${po.map((r,pi)=>{const rank=pr[pi]+1;return`<div class="podium-card podium-card--${rank}"><div class="podium-medal">${window.fcPodiumAvatar(r.m)}</div><div class="podium-name" title="${r.m.name}">${r.m.name}</div><div class="podium-losses">${r.n} trận</div></div>`;}).join('')}</div>`
       +(rest.length?`<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">${rest.map((r,i)=>`<div class="leaderboard-item"><div class="leaderboard-item__rank">${i+4}</div><div class="leaderboard-item__name">${r.m.name}</div><div class="leaderboard-item__losses">${r.n} trận</div></div>`).join('')}</div>`:'');
     }
 
@@ -403,7 +403,7 @@
       const podium=winRanking.slice(0,3),rest=winRanking.slice(3),medals=['🥇','🥈','🥉'];
       const po=podium.length===1?[podium[0]]:podium.length===2?[podium[1],podium[0]]:[podium[1],podium[0],podium[2]];
       const pr=podium.length===1?[0]:podium.length===2?[1,0]:[1,0,2];
-      winEl.innerHTML=`<div class="podium-wrap">${po.map((r,pi)=>{const rank=pr[pi]+1;return`<div class="podium-card podium-card--${rank}"><div class="podium-medal">${window.fcPodiumAvatar(r.m.name)}</div><div class="podium-name" title="${r.m.name}">${r.m.name}</div><div class="podium-losses">${r.n} trận</div></div>`;}).join('')}</div>`+(rest.length?`<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">${rest.map((r,i)=>`<div class="leaderboard-item"><div class="leaderboard-item__rank">${i+4}</div><div class="leaderboard-item__name">${r.m.name}</div><div class="leaderboard-item__losses">${r.n} trận</div></div>`).join('')}</div>`:'');
+      winEl.innerHTML=`<div class="podium-wrap">${po.map((r,pi)=>{const rank=pr[pi]+1;return`<div class="podium-card podium-card--${rank}"><div class="podium-medal">${window.fcPodiumAvatar(r.m)}</div><div class="podium-name" title="${r.m.name}">${r.m.name}</div><div class="podium-losses">${r.n} trận</div></div>`;}).join('')}</div>`+(rest.length?`<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">${rest.map((r,i)=>`<div class="leaderboard-item"><div class="leaderboard-item__rank">${i+4}</div><div class="leaderboard-item__name">${r.m.name}</div><div class="leaderboard-item__losses">${r.n} trận</div></div>`).join('')}</div>`:'');
     }
   }
 
@@ -468,7 +468,7 @@
       const pr = podium.length === 1 ? [0] : podium.length === 2 ? [1, 0] : [1, 0, 2];
       el.innerHTML = `<div class="podium-wrap">${po.map((x, pi) => { const rank = pr[pi] + 1; return `
           <div class="podium-card podium-card--${rank}">
-            <div class="podium-medal">${window.fcPodiumAvatar(x.m.name)}</div>
+            <div class="podium-medal">${window.fcPodiumAvatar(x.m)}</div>
             <div class="podium-name" title="${x.m.name}">${x.m.name}</div>
             <div class="podium-losses">${x.s.n} trận</div>
             <div class="streak-range">${range(x)}</div>

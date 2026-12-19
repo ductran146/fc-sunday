@@ -599,7 +599,7 @@
           ${podiumOrder.map((r, pi) => {
             const rank = podiumRanks[pi] + 1; // 1, 2, 3
             return `<div class="podium-card podium-card--${rank}">
-              <div class="podium-medal">${window.fcPodiumAvatar(r.member.name)}</div>
+              <div class="podium-medal">${window.fcPodiumAvatar(r.member)}</div>
               <div class="podium-name" title="${r.member.name}">${r.member.name}</div>
               <div class="podium-losses">${r.n} trận</div>
             </div>`;
@@ -639,7 +639,7 @@
       const order = podium.length === 1 ? [podium[0]] : podium.length === 2 ? [podium[1], podium[0]] : [podium[1], podium[0], podium[2]];
       const ranks = podium.length === 1 ? [0] : podium.length === 2 ? [1, 0] : [1, 0, 2];
       const medals = ['🥇','🥈','🥉'];
-      winList.innerHTML = `<div class="podium-wrap">${order.map((r, i) => { const rank = ranks[i] + 1; return `<div class="podium-card podium-card--${rank}"><div class="podium-medal">${window.fcPodiumAvatar(r.member.name)}</div><div class="podium-name" title="${r.member.name}">${r.member.name}</div><div class="podium-losses">${r.n} trận</div></div>`; }).join('')}</div>`
+      winList.innerHTML = `<div class="podium-wrap">${order.map((r, i) => { const rank = ranks[i] + 1; return `<div class="podium-card podium-card--${rank}"><div class="podium-medal">${window.fcPodiumAvatar(r.member)}</div><div class="podium-name" title="${r.member.name}">${r.member.name}</div><div class="podium-losses">${r.n} trận</div></div>`; }).join('')}</div>`
         + (rest.length ? `<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">${rest.map((r, i) => `<div class="leaderboard-item"><div class="leaderboard-item__rank">${i+4}</div><div class="leaderboard-item__name">${r.member.name}</div><div class="leaderboard-item__losses">${r.n} trận</div></div>`).join('')}</div>` : '');
     }
 
@@ -923,18 +923,16 @@
       const mt = /(\d{1,2})-(\d{1,2})$/.exec(m.birthday || '');
       return mt && +mt[1] === mo ? { m, d: +mt[2] } : null;
     }).filter(Boolean).sort((a, b) => a.d - b.d || a.m.name.localeCompare(b.m.name, 'vi'));
-    if (!rows.length) {
-      list.innerHTML = `<div class="empty-state" style="padding:24px 0">
-        <div class="empty-state__desc">Tháng ${mo} chưa có ai sinh nhật</div>
-        <div class="bday-month-hint">Thêm sinh nhật ở trang Thành viên</div></div>`;
-      return;
-    }
+    // Tháng không có ai sinh nhật → ẩn cả section
+    const card = document.getElementById('bday-card');
+    if (card) card.hidden = !rows.length;
+    if (!rows.length) { list.innerHTML = ''; return; }
     const pad = n => String(n).padStart(2, '0');
     list.innerHTML = rows.map(({ m, d }) => {
       const st = d === today ? ['is-today', 'Hôm nay'] : d > today ? ['is-soon', `Còn ${d - today} ngày`] : ['is-past', 'Đã qua'];
-      const ini = window.fcInitials ? window.fcInitials(m.name) : (m.name || '?').slice(0, 1);
+      const av = window.fcAvatarSrc?.(m) ? window.fcAvatarInner(m) : esc(window.fcInitials ? window.fcInitials(m.name) : (m.name || '?').slice(0, 1));
       return `<div class="bday-month-item ${st[0]}">
-        <span class="bday-month-item__avatar" aria-hidden="true">${esc(ini)}</span>
+        <span class="bday-month-item__avatar" aria-hidden="true">${av}</span>
         <div class="bday-month-item__main"><div class="bday-month-item__name">${esc(m.name)}</div><div class="bday-month-item__date">${pad(d)}/${pad(mo)}</div></div>
         <span class="bday-month-item__tag">${st[1]}</span>
       </div>`;
