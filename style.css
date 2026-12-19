@@ -1082,7 +1082,8 @@ select.input option { background: var(--bg-elevated); color: var(--text-primary)
   :root { --bottom-nav-h: 72px; --bnav-ease: cubic-bezier(.32,.72,0,1); --bnav-dur: .42s; }
   .bottom-nav {
     background: transparent; border-top: 0; box-shadow: none;
-    padding: 0 8px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    /* né thanh Home của iPhone vừa đủ (safe area ~34px → cách đáy ~20px); máy không có safe area: 10px */
+    padding: 0 8px max(10px, calc(env(safe-area-inset-bottom, 0px) - 14px));
     align-items: flex-end;
     pointer-events: none;
   }
