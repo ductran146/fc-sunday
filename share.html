@@ -75,6 +75,17 @@
   <div data-component="bottom-nav"></div>
 </div>
 <div data-component="login-modal"></div>
+<!-- Công nợ của một thành viên (popup): bấm vào ô trong bảng trạng thái; admin có thêm nút Thanh toán -->
+<div class="modal-backdrop" id="share-debt" style="display:none" role="dialog" aria-modal="true" aria-labelledby="sd-name" onclick="if(event.target===this)closeShareDebt()">
+  <div class="modal fade-in sd-modal">
+    <div class="mi-head">
+      <span class="mi-avatar" id="sd-avatar" aria-hidden="true"></span>
+      <div class="mi-head__text"><h2 class="dlg-head__title" id="sd-name">Thành viên</h2><div class="sd-sub" id="sd-sub"></div></div>
+      <button class="btn btn-close" type="button" aria-label="Đóng" onclick="closeShareDebt()"><svg class="btn-close__ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="sd-body"></div>
+  </div>
+</div>
 <script src="app.js" defer></script>
 <script src="components/components-loader.js" defer></script>
 <script>
@@ -263,15 +274,94 @@
           const isLastRow = i >= lastRowStart;
           const br = (i % 4 !== 3) ? '1px solid var(--bg-border)' : 'none';
           const bb = isLastRow ? 'none' : '1px solid var(--bg-border)';
-          return `<div style="padding:6px 6px;text-align:center;border-right:${br};border-bottom:${bb}">
+          return `<button type="button" class="sd-cell" data-id="${m.id}" aria-label="Xem công nợ ${m.name}" style="padding:6px 6px;text-align:center;border-right:${br};border-bottom:${bb}">
             <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.name}</div>
             ${debt === 0
               ? '<div style="font-size:11px;font-weight:600;color:var(--color-success)">Đủ ✓</div>'
               : `<div style="font-size:11px;font-weight:700;color:var(--color-accent-light)">-${fmt(debt)}đ</div>`
             }
-          </div>`;
+          </button>`;
         }).join('');
   }
+
+  // ── Sheet công nợ một thành viên (cùng cách tính với bảng: nợ cộng dồn tới năm hiện tại) ──
+  let _shareS = null;
+  function openShareDebt(id) {
+    const S = _shareS; if (!S) return;
+    const m = toArr(S.members).find(x => x && x.id == id); if (!m) return;
+    const F = window._fcFinance, YEAR = Math.max(BASE_YEAR, new Date().getFullYear());
+    const debt = F.memberDebt(S, m.id, YEAR);
+    const isAdmin = !!window._isLoggedIn?.();
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtD = d => { const p = String(d || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}${+p[0] !== YEAR ? '/' + p[0] : ''}` : (d || '--'); };
+    const months = debt.months.map(o => `<span class="mi-chip">${F.monthLabel(o, YEAR)}</span>`).join('');
+    const games = [...debt.matches].sort((a, b) => String(a.date).localeCompare(String(b.date))).map(x => `<span class="mi-chip">${fmtD(x.date)}</span>`).join('');
+    document.getElementById('sd-avatar').innerHTML = window.fcAvatarInner ? window.fcAvatarInner(m) : esc((m.name || '?').slice(0, 1));
+    document.getElementById('sd-name').textContent = m.name;
+    document.getElementById('sd-sub').innerHTML = debt.total
+      ? `Đang nợ <b class="is-debt">${fmt(debt.total)}đ</b>`
+      : '<b class="is-clear">Đã đóng đủ ✓</b>';
+    document.getElementById('sd-body').innerHTML = `
+      <div class="mi-sec">
+        <div class="mi-row"><span>Nợ quỹ tháng${debt.months.length ? ` · ${debt.months.length} tháng` : ''}</span><b class="${debt.noThang ? 'is-debt' : 'is-clear'}">${debt.noThang ? fmt(debt.noThang) + 'đ' : 'Đã đủ'}</b></div>
+        ${months ? `<div class="mi-chips">${months}</div>` : ''}
+        <div class="mi-row"><span>Nợ quỹ bia${debt.matches.length ? ` · ${debt.matches.length} trận` : ''}</span><b class="${debt.noBia ? 'is-debt' : 'is-clear'}">${debt.noBia ? fmt(debt.noBia) + 'đ' : 'Đã đủ'}</b></div>
+        ${games ? `<div class="mi-chips">${games}</div>` : ''}
+        <div class="mi-row mi-row--total"><span>Tổng nợ</span><b class="${debt.total ? 'is-debt' : 'is-clear'}">${debt.total ? fmt(debt.total) + 'đ' : 'Không nợ'}</b></div>
+      </div>
+      ${debt.total ? `<p class="mi-note sd-note">Quỹ tháng ${fmt(FEE)}đ/tháng · quỹ bia ${fmt(FINE)}đ/trận thua. Ngày trong ô quỹ bia là ngày trận thua chưa nộp.</p>` : ''}
+      ${isAdmin && debt.total ? `
+      <div class="action-row sd-actions" id="sd-actions">
+        <button class="btn btn-cancel btn-surface action-row__cancel" type="button" onclick="closeShareDebt()">Đóng</button>
+        <button class="btn btn-primary action-row__primary" type="button" onclick="askSharePay()">
+          <iconify-icon icon="solar:wallet-money-linear" style="font-size:18px"></iconify-icon>Thanh toán
+        </button>
+      </div>
+      <div class="sd-confirm" id="sd-confirm" hidden>
+        <p class="sd-confirm__text">Xác nhận <b>${esc(m.name)}</b> đã nộp <b class="is-debt">${fmt(debt.total)}đ</b>? Các tháng và trận thua ở trên sẽ được gạch nợ.</p>
+        <div class="action-row">
+          <button class="btn btn-cancel btn-surface action-row__cancel" type="button" onclick="cancelSharePay()">Huỷ</button>
+          <button class="btn btn-gold action-row__primary" type="button" id="sd-pay-ok" onclick="confirmSharePay()">
+            <iconify-icon icon="solar:check-circle-linear" style="font-size:18px"></iconify-icon>Xác nhận
+          </button>
+        </div>
+      </div>` : ''}`;
+    _sdId = m.id;
+    document.getElementById('share-debt').style.display = 'flex';
+  }
+  // ── Thanh toán (chỉ admin): gạch mọi tháng còn nợ + mọi trận thua chưa nộp, như trang Thành viên ──
+  let _sdId = null;
+  window.askSharePay = () => { document.getElementById('sd-actions').hidden = true; document.getElementById('sd-confirm').hidden = false; };
+  window.cancelSharePay = () => { document.getElementById('sd-actions').hidden = false; document.getElementById('sd-confirm').hidden = true; };
+  window.confirmSharePay = async () => {
+    const S = _shareS, id = _sdId;
+    if (!S || id == null) return;
+    if (!window._isLoggedIn?.()) { closeShareDebt(); alert('Vui lòng đăng nhập tài khoản admin để thanh toán.'); return; }
+    const btn = document.getElementById('sd-pay-ok');
+    btn.disabled = true; btn.textContent = 'Đang lưu…';
+    const F = window._fcFinance, YEAR = Math.max(BASE_YEAR, new Date().getFullYear());
+    if (!S.thuThang) S.thuThang = {};
+    F.owedMonths(S, id, YEAR).forEach(({ year, mi }) => {
+      const key = F.monthKey(id, year);
+      const arr = (S.thuThang[key] || Array(12).fill(0)).slice(0, 12);
+      while (arr.length < 12) arr.push(0);
+      arr[mi] = 1;
+      S.thuThang[key] = arr;
+    });
+    F.owedMatches(S, id, YEAR).forEach(m => {
+      toArr(m.losers).forEach(l => { if (l && l.memberId == id && !l.paid) l.paid = true; });
+    });
+    await window._saveS?.(S);
+    renderShare(S);
+    openShareDebt(id);   // mở lại để thấy "Đã đóng đủ ✓"
+  };
+  window.closeShareDebt = () => { document.getElementById('share-debt').style.display = 'none'; _sdId = null; };
+  // đăng nhập / đăng xuất khi popup đang mở → vẽ lại để hiện / ẩn nút Thanh toán
+  window._onAuthChange = () => { if (_sdId != null) openShareDebt(_sdId); };
+  document.getElementById('debt-grid').addEventListener('click', e => {
+    const b = e.target.closest('.sd-cell'); if (b) openShareDebt(b.dataset.id);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') window.closeShareDebt(); });
 
   window.onComponentsReady = function() {
     document.getElementById('page-content').style.opacity = '1';
@@ -279,6 +369,7 @@
 
   // Nhận data từ app.js khi Firebase load xong
   window._onDataReady = function(S) {
+    _shareS = S;
     renderShare(S);
   };
 </script>

@@ -994,6 +994,26 @@ window.fcAvatarInner = function (m) {
   const src = window.fcAvatarSrc(m);
   return src ? `<img class="fc-av-img" src="${src}" alt="" decoding="async">` : window.fcInitials(m && m.name);
 };
+// Danh sách xếp hạng dùng chung (sheet "Bảng xếp hạng đầy đủ", các hạng dưới bục ở Home / Thống kê).
+// list: mảng đã sắp xếp, mỗi phần tử có member (hoặc m). Bằng giá trị thì đồng hạng (1, 2, 2, 4…),
+// top 3 tô màu huy chương. o.kind 'loss' | 'win'; o.from/o.to cắt đoạn hiển thị (hạng vẫn tính trên cả list);
+// o.value(r) lấy số trận (mặc định r.n); o.sub(r) trả HTML dòng phụ dưới tên (tuỳ chọn).
+window.fcRankRows = function (list, o = {}) {
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const val = o.value || (r => r.n), kind = o.kind === 'win' ? 'win' : 'loss';
+  let rank = 0, prev;
+  const ranks = list.map((r, i) => { const v = val(r); if (v !== prev) { rank = i + 1; prev = v; } return rank; });
+  const from = o.from || 0, to = o.to == null ? list.length : o.to;
+  return list.slice(from, to).map((r, j) => {
+    const m = r.member || r.m || {}, rk = ranks[from + j], sub = o.sub ? o.sub(r) : '';
+    const av = window.fcAvatarSrc(m) ? window.fcAvatarInner(m) : esc(window.fcInitials(m.name));
+    return `<div class="rk-row${rk <= 3 ? ' rk-row--' + rk : ''}">` +
+      `<span class="rk-row__rank">${rk}</span>` +
+      `<span class="rk-row__av" aria-hidden="true">${av}</span>` +
+      `<span class="rk-row__main"><span class="rk-row__name">${esc(m.name)}</span>${sub ? `<span class="rk-row__sub">${sub}</span>` : ''}</span>` +
+      `<span class="rk-row__n rk-row__n--${kind}">${val(r)} trận</span></div>`;
+  }).join('');
+};
 // Nhận member (có ảnh) hoặc tên
 window.fcPodiumAvatar = function (x) {
   const m = x && typeof x === 'object' ? x : { name: x };

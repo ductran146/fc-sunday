@@ -3645,3 +3645,39 @@ body[data-active="thu-thang"] .thu-thang-page-title { margin-top: 0; }
 .av-edit__btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .av-edit__rm { color: var(--color-accent-light); }
 .av-edit__rm[hidden] { display: none; }
+
+/* ── Danh sách xếp hạng dùng chung (window.fcRankRows): sheet đầy đủ + hạng dưới bục ── */
+.rk-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bg-border); }
+.rk-row:last-child { border-bottom: 0; }
+.rk-row__rank { width: 28px; flex: none; text-align: center; font-size: 14px; font-weight: 800; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.rk-row__av { width: 36px; height: 36px; flex: none; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: var(--text-secondary); background: var(--bg-border); }
+.rk-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rk-row__name { font-size: 15px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-row__sub { font-size: 12px; color: var(--text-muted); }
+.rk-row__sub .streak-range { margin: 0; }
+/* dưới bục xếp hạng (hạng 4–5): cách bục một chút */
+.rk-list--under { margin-top: 8px; }
+.rk-row__n { flex: none; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rk-row__n--loss { color: var(--color-accent-light); }
+.rk-row__n--win { color: var(--color-success); }
+.rk-row--1 { --rk-rgb: 255,192,46; } .rk-row--2 { --rk-rgb: 192,192,192; } .rk-row--3 { --rk-rgb: 205,127,50; }
+.rk-row:is(.rk-row--1, .rk-row--2, .rk-row--3) .rk-row__rank { color: rgb(var(--rk-rgb)); }
+.rk-row:is(.rk-row--1, .rk-row--2, .rk-row--3) .rk-row__av { box-shadow: 0 0 0 2px rgba(var(--rk-rgb), .7); }
+.rk-row:is(.rk-row--1, .rk-row--2, .rk-row--3) .rk-row__av:not(:has(img)) { color: rgb(var(--rk-rgb)); background: rgba(var(--rk-rgb), .14); }
+
+/* ── Share: ô thành viên bấm được → sheet công nợ ── */
+.sd-cell { display: block; width: 100%; min-width: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s; }
+.sd-cell:hover, .sd-cell:active { background: var(--bg-hover); }
+.sd-cell:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.sd-sub { font-size: 13px; color: var(--text-secondary); }
+.sd-sub b { font-weight: 700; }
+.sd-sub .is-debt { color: var(--color-accent-light); } .sd-sub .is-clear { color: var(--color-success); }
+.sd-note { margin: 10px 2px 0; }
+.sd-modal { max-width: 420px; }
+.sd-actions, .sd-confirm { margin-top: 16px; }
+.sd-confirm[hidden], .sd-actions[hidden] { display: none; }
+.sd-confirm__text { margin: 0 2px 12px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.sd-confirm__text b { color: var(--text-primary); }
+.sd-confirm__text .is-debt { color: var(--color-accent-light); }
+.sd-modal .mi-chip { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--bg-border); }
